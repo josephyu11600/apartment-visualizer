@@ -1,0 +1,899 @@
+{
+ "format": "apartment-visualizer-project",
+ "version": 1,
+ "apartment": {
+  "format": "apartment-visualizer",
+  "version": 1,
+  "name": "Demo one-bedroom",
+  "source": {
+   "statedArea": 62,
+   "notes": [
+    "Invented demo apartment, not a real listing."
+   ]
+  },
+  "site": {
+   "latitude": 40.71,
+   "longitude": -73.96,
+   "utcOffset": -4,
+   "northOffset": 0,
+   "floorElevation": 18
+  },
+  "defaults": {
+   "ceilingHeight": 2.7,
+   "wallThickness": 0.12
+  },
+  "walls": [
+   {
+    "id": "north",
+    "start": [
+     0,
+     0
+    ],
+    "end": [
+     9,
+     0
+    ],
+    "exterior": true,
+    "thickness": 0.25,
+    "openings": [
+     {
+      "id": "entry",
+      "type": "door",
+      "offset": 5.35,
+      "width": 0.92,
+      "height": 2.1,
+      "hinge": "start",
+      "swing": "right"
+     }
+    ]
+   },
+   {
+    "id": "east",
+    "start": [
+     9,
+     0
+    ],
+    "end": [
+     9,
+     7.4
+    ],
+    "exterior": true,
+    "thickness": 0.25,
+    "openings": [
+     {
+      "id": "bed-window",
+      "type": "window",
+      "offset": 4.2,
+      "width": 2.1,
+      "height": 1.6,
+      "sill": 0.75,
+      "panes": 2
+     }
+    ]
+   },
+   {
+    "id": "south",
+    "start": [
+     9,
+     7.4
+    ],
+    "end": [
+     0,
+     7.4
+    ],
+    "exterior": true,
+    "thickness": 0.25,
+    "openings": [
+     {
+      "id": "bed-south",
+      "type": "window",
+      "offset": 1.1,
+      "width": 1.5,
+      "height": 1.6,
+      "sill": 0.75,
+      "panes": 2
+     },
+     {
+      "id": "living-slider",
+      "type": "glass-door",
+      "offset": 4.6,
+      "width": 3.0,
+      "height": 2.3,
+      "panes": 3
+     }
+    ]
+   },
+   {
+    "id": "west",
+    "start": [
+     0,
+     7.4
+    ],
+    "end": [
+     0,
+     0
+    ],
+    "exterior": true,
+    "thickness": 0.25,
+    "openings": [
+     {
+      "id": "living-west",
+      "type": "window",
+      "offset": 1.3,
+      "width": 1.8,
+      "height": 1.6,
+      "sill": 0.75,
+      "panes": 2
+     }
+    ]
+   },
+   {
+    "id": "bed-west",
+    "start": [
+     5.1,
+     3.6
+    ],
+    "end": [
+     5.1,
+     7.4
+    ],
+    "openings": [
+     {
+      "id": "bed-door",
+      "type": "door",
+      "offset": 0.3,
+      "width": 0.82,
+      "height": 2.05,
+      "swing": "left",
+      "openAngle": 80
+     }
+    ]
+   },
+   {
+    "id": "bed-north",
+    "start": [
+     5.1,
+     3.6
+    ],
+    "end": [
+     9,
+     3.6
+    ]
+   },
+   {
+    "id": "bath-west",
+    "start": [
+     6.7,
+     0
+    ],
+    "end": [
+     6.7,
+     3.6
+    ],
+    "openings": [
+     {
+      "id": "bath-door",
+      "type": "door",
+      "offset": 2.3,
+      "width": 0.76,
+      "height": 2.05,
+      "hinge": "end",
+      "swing": "left"
+     }
+    ]
+   }
+  ],
+  "rooms": [
+   {
+    "id": "living",
+    "name": "Living & kitchen",
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      5.1,
+      0
+     ],
+     [
+      5.1,
+      7.4
+     ],
+     [
+      0,
+      7.4
+     ]
+    ],
+    "floor": {
+     "material": "oak",
+     "direction": 90
+    }
+   },
+   {
+    "id": "hall",
+    "name": "Entry hall",
+    "polygon": [
+     [
+      5.1,
+      0
+     ],
+     [
+      6.7,
+      0
+     ],
+     [
+      6.7,
+      3.6
+     ],
+     [
+      5.1,
+      3.6
+     ]
+    ],
+    "floor": {
+     "material": "oak",
+     "direction": 90
+    }
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "polygon": [
+     [
+      6.7,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      9,
+      3.6
+     ],
+     [
+      6.7,
+      3.6
+     ]
+    ],
+    "floor": {
+     "material": "tile-grey"
+    },
+    "wallColor": "#eef0ee"
+   },
+   {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "polygon": [
+     [
+      5.1,
+      3.6
+     ],
+     [
+      9,
+      3.6
+     ],
+     [
+      9,
+      7.4
+     ],
+     [
+      5.1,
+      7.4
+     ]
+    ],
+    "floor": {
+     "material": "oak",
+     "direction": 90
+    },
+    "wallColor": "#e7e6e0"
+   }
+  ],
+  "fixtures": [
+   {
+    "id": "k-tall",
+    "type": "fridge",
+    "position": [
+     0.475,
+     0.475
+    ],
+    "size": [
+     0.7,
+     1.9,
+     0.7
+    ]
+   },
+   {
+    "id": "k-base",
+    "type": "base-cabinet",
+    "position": [
+     2.0,
+     0.435
+    ],
+    "size": [
+     2.3,
+     0.9,
+     0.62
+    ],
+    "color": "#5f6f65"
+   },
+   {
+    "id": "k-sink",
+    "type": "sink",
+    "position": [
+     1.5,
+     0.435
+    ],
+    "elevation": 0.9,
+    "size": [
+     0.6,
+     0.2,
+     0.45
+    ]
+   },
+   {
+    "id": "k-cook",
+    "type": "cooktop",
+    "position": [
+     2.6,
+     0.435
+    ],
+    "elevation": 0.9,
+    "size": [
+     0.58,
+     0.02,
+     0.51
+    ]
+   },
+   {
+    "id": "k-wall",
+    "type": "wall-cabinet",
+    "position": [
+     2.0,
+     0.305
+    ],
+    "elevation": 1.5,
+    "size": [
+     2.3,
+     0.75,
+     0.36
+    ],
+    "color": "#f1efe9"
+   },
+   {
+    "id": "tub",
+    "type": "bathtub",
+    "position": [
+     7.835,
+     0.505
+    ],
+    "size": [
+     1.7,
+     0.56,
+     0.76
+    ]
+   },
+   {
+    "id": "wc",
+    "type": "toilet",
+    "position": [
+     8.54,
+     1.7
+    ],
+    "size": [
+     0.38,
+     0.78,
+     0.67
+    ],
+    "rotation": 90
+   },
+   {
+    "id": "vanity",
+    "type": "vanity",
+    "position": [
+     8.625,
+     2.75
+    ],
+    "size": [
+     0.9,
+     0.85,
+     0.5
+    ],
+    "rotation": 90
+   },
+   {
+    "id": "closet",
+    "type": "closet",
+    "position": [
+     8.0,
+     3.96
+    ],
+    "size": [
+     1.7,
+     2.3,
+     0.6
+    ]
+   }
+  ],
+  "viewpoints": [
+   {
+    "id": "living",
+    "name": "Living room",
+    "position": [
+     4.6,
+     1.7
+    ],
+    "lookAt": [
+     1.4,
+     6.2
+    ],
+    "eyeHeight": 1.45,
+    "fov": 80
+   },
+   {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "position": [
+     3.9,
+     5.2
+    ],
+    "lookAt": [
+     1.7,
+     0.4
+    ],
+    "eyeHeight": 1.45,
+    "fov": 80
+   },
+   {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "position": [
+     5.6,
+     4.1
+    ],
+    "lookAt": [
+     8.2,
+     6.9
+    ],
+    "eyeHeight": 1.45,
+    "fov": 88
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "position": [
+     7.0,
+     3.3
+    ],
+    "lookAt": [
+     8.3,
+     0.3
+    ],
+    "eyeHeight": 1.45,
+    "fov": 95
+   }
+  ],
+  "scaleChecks": [
+   {
+    "label": "Living room 7.15 m long (inside faces)",
+    "from": [
+     2,
+     0.125
+    ],
+    "to": [
+     2,
+     7.275
+    ],
+    "expected": 7.15
+   },
+   {
+    "label": "Bedroom 3.7 m wide",
+    "from": [
+     5.16,
+     5
+    ],
+    "to": [
+     8.875,
+     5
+    ],
+    "expected": 3.7
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "demo-1",
+   "assetId": "rug",
+   "position": [
+    2.0,
+    0,
+    5.4
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    2.9,
+    0.01,
+    2.1
+   ]
+  },
+  {
+   "id": "demo-2",
+   "assetId": "sofa-3",
+   "position": [
+    0.61,
+    0,
+    5.4
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    2.28,
+    0.88,
+    0.95
+   ]
+  },
+  {
+   "id": "demo-3",
+   "assetId": "coffee-table",
+   "position": [
+    1.95,
+    0,
+    5.4
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    1.1,
+    0.4,
+    0.6
+   ]
+  },
+  {
+   "id": "demo-4",
+   "assetId": "book-stack",
+   "position": [
+    1.95,
+    0.4,
+    5.15
+   ],
+   "rotation": 0.4,
+   "dims": [
+    0.25,
+    0.11,
+    0.19
+   ]
+  },
+  {
+   "id": "demo-5",
+   "assetId": "vase",
+   "position": [
+    1.9,
+    0.4,
+    5.7
+   ],
+   "rotation": 0,
+   "dims": [
+    0.18,
+    0.32,
+    0.18
+   ]
+  },
+  {
+   "id": "demo-6",
+   "assetId": "armchair",
+   "position": [
+    3.5,
+    0,
+    6.55
+   ],
+   "rotation": -2.36,
+   "dims": [
+    0.86,
+    0.86,
+    0.9
+   ]
+  },
+  {
+   "id": "demo-7",
+   "assetId": "tv-unit",
+   "position": [
+    4.82,
+    0,
+    5.75
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    1.8,
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "id": "demo-8",
+   "assetId": "tv",
+   "position": [
+    4.82,
+    0.5,
+    5.75
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    1.23,
+    0.77,
+    0.26
+   ]
+  },
+  {
+   "id": "demo-9",
+   "assetId": "floor-lamp",
+   "position": [
+    0.42,
+    0,
+    3.92
+   ],
+   "rotation": 0,
+   "dims": [
+    0.42,
+    1.6,
+    0.42
+   ],
+   "light": {
+    "on": true,
+    "lumens": 800,
+    "temperature": 2700
+   }
+  },
+  {
+   "id": "demo-10",
+   "assetId": "plant-fiddle",
+   "position": [
+    0.62,
+    0,
+    6.88
+   ],
+   "rotation": 0.6,
+   "dims": [
+    0.65,
+    1.5,
+    0.65
+   ]
+  },
+  {
+   "id": "demo-11",
+   "assetId": "round-table",
+   "position": [
+    2.3,
+    0,
+    2.55
+   ],
+   "rotation": 0,
+   "dims": [
+    1.05,
+    0.75,
+    1.05
+   ]
+  },
+  {
+   "id": "demo-12",
+   "assetId": "dining-chair",
+   "position": [
+    2.3,
+    0,
+    1.92
+   ],
+   "rotation": 0,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ]
+  },
+  {
+   "id": "demo-13",
+   "assetId": "dining-chair",
+   "position": [
+    2.3,
+    0,
+    3.18
+   ],
+   "rotation": 3.1416,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ]
+  },
+  {
+   "id": "demo-14",
+   "assetId": "dining-chair",
+   "position": [
+    1.67,
+    0,
+    2.55
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ]
+  },
+  {
+   "id": "demo-15",
+   "assetId": "dining-chair",
+   "position": [
+    2.93,
+    0,
+    2.55
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ]
+  },
+  {
+   "id": "demo-16",
+   "assetId": "pendant",
+   "position": [
+    2.3,
+    2.7,
+    2.55
+   ],
+   "rotation": 0,
+   "dims": [
+    0.45,
+    1.0,
+    0.45
+   ],
+   "light": {
+    "on": true,
+    "lumens": 900,
+    "temperature": 2850
+   }
+  },
+  {
+   "id": "demo-17",
+   "assetId": "curtains",
+   "position": [
+    0.98,
+    1.2,
+    7.275
+   ],
+   "rotation": 3.1416,
+   "dims": [
+    0.8,
+    2.4,
+    0.14
+   ]
+  },
+  {
+   "id": "demo-18",
+   "assetId": "curtains",
+   "position": [
+    4.66,
+    1.2,
+    7.275
+   ],
+   "rotation": 3.1416,
+   "dims": [
+    0.7,
+    2.4,
+    0.14
+   ]
+  },
+  {
+   "id": "demo-19",
+   "assetId": "bed-queen",
+   "position": [
+    6.25,
+    0,
+    6.05
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    1.7,
+    1.1,
+    2.15
+   ]
+  },
+  {
+   "id": "demo-20",
+   "assetId": "nightstand",
+   "position": [
+    5.38,
+    0,
+    4.96
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.45,
+    0.55,
+    0.4
+   ]
+  },
+  {
+   "id": "demo-21",
+   "assetId": "table-lamp",
+   "position": [
+    5.38,
+    0.55,
+    4.96
+   ],
+   "rotation": 0,
+   "dims": [
+    0.32,
+    0.5,
+    0.32
+   ],
+   "light": {
+    "on": true,
+    "lumens": 450,
+    "temperature": 2700
+   }
+  },
+  {
+   "id": "demo-22",
+   "assetId": "framed-art",
+   "position": [
+    5.16,
+    1.75,
+    6.05
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.9,
+    0.7,
+    0.035
+   ]
+  },
+  {
+   "id": "demo-23",
+   "assetId": "downlight",
+   "position": [
+    7.8,
+    2.7,
+    1.9
+   ],
+   "rotation": 0,
+   "dims": [
+    0.12,
+    0.03,
+    0.12
+   ],
+   "light": {
+    "on": true,
+    "lumens": 800,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "demo-24",
+   "assetId": "downlight",
+   "position": [
+    5.9,
+    2.7,
+    1.9
+   ],
+   "rotation": 0,
+   "dims": [
+    0.12,
+    0.03,
+    0.12
+   ],
+   "light": {
+    "on": true,
+    "lumens": 700,
+    "temperature": 3000
+   }
+  }
+ ],
+ "imported": [],
+ "env": {
+  "time": 16.5,
+  "day": 172,
+  "weather": "clear",
+  "exposure": 0,
+  "lampsOn": true
+ }
+}

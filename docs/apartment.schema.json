@@ -1,0 +1,927 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "apartment-visualizer"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "listingUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "statedArea": {
+          "description": "listing floor area, m²",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notes": {
+          "default": [],
+          "description": "assumptions and guesses made while modelling",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "site": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "default": 40.7,
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "default": -74,
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "utcOffset": {
+          "default": -5,
+          "description": "hours, including DST if it applies",
+          "type": "number",
+          "minimum": -12,
+          "maximum": 14
+        },
+        "northOffset": {
+          "default": 0,
+          "description": "compass bearing of the top of the plan, degrees; 90 = plan top faces east",
+          "type": "number"
+        },
+        "floorElevation": {
+          "default": 12,
+          "description": "height of the apartment floor above the street",
+          "type": "number"
+        },
+        "surroundings": {
+          "description": "what the windows look out on; a generic city block when omitted",
+          "type": "object",
+          "properties": {
+            "landmarks": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bearing": {
+                    "type": "number",
+                    "description": "compass bearing to its centre, degrees"
+                  },
+                  "distance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "metres"
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "across the line of sight, metres"
+                  },
+                  "depth": {
+                    "default": 30,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "above street level, metres"
+                  },
+                  "rotation": {
+                    "default": 0,
+                    "description": "degrees away from facing the apartment",
+                    "type": "number"
+                  },
+                  "facade": {
+                    "default": "grid",
+                    "type": "string",
+                    "enum": [
+                      "grid",
+                      "bands",
+                      "glass",
+                      "brick",
+                      "masonry",
+                      "vertical-fins"
+                    ]
+                  },
+                  "color": {
+                    "default": "#c9c5bb",
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sign": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "color": {
+                        "default": "#2b6cb0",
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "roof": {
+                    "default": "flat",
+                    "type": "string",
+                    "enum": [
+                      "flat",
+                      "solar",
+                      "garden"
+                    ]
+                  }
+                },
+                "required": [
+                  "bearing",
+                  "distance",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "water": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bearings": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "distances": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "bearings",
+                  "distances"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "parks": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bearings": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "distances": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "bearings",
+                  "distances"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "hills": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bearings": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "distance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "metres above street level"
+                  },
+                  "color": {
+                    "default": "#6f7d6a",
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "bearings",
+                  "distance",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cityHeight": {
+              "default": 14,
+              "description": "typical height of unnamed buildings; 0 for none",
+              "type": "number",
+              "minimum": 0
+            },
+            "cityRadius": {
+              "default": 900,
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "streetGrid": {
+              "default": 0,
+              "description": "compass bearing of the main streets",
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "ceilingHeight": {
+          "default": 2.6,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "wallThickness": {
+          "default": 0.12,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "wallColor": {
+          "default": "#f3f0ea",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ceilingColor": {
+          "default": "#fafaf8",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "trimColor": {
+          "default": "#f7f6f3",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "baseboardHeight": {
+          "default": 0.09,
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "walls": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "start": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "centreline start"
+          },
+          "end": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "centreline end"
+          },
+          "thickness": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "exterior": {
+            "default": false,
+            "type": "boolean"
+          },
+          "color": {
+            "description": "overrides the paint on both faces",
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "material": {
+            "type": "string",
+            "enum": [
+              "paint",
+              "tile-white",
+              "tile-grey",
+              "brick",
+              "concrete",
+              "wood",
+              "marble",
+              "metal",
+              "glass",
+              "ceramic"
+            ]
+          },
+          "openings": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "window",
+                    "door",
+                    "glass-door",
+                    "opening"
+                  ]
+                },
+                "offset": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "distance along the wall from `start` to the near edge of the opening"
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "sill": {
+                  "default": 0,
+                  "description": "height of the bottom edge above the floor",
+                  "type": "number",
+                  "minimum": 0
+                },
+                "panes": {
+                  "default": 1,
+                  "description": "window/glass-door: number of side-by-side panes",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "hinge": {
+                  "default": "start",
+                  "description": "door: which jamb carries the hinges",
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end"
+                  ]
+                },
+                "swing": {
+                  "default": "left",
+                  "description": "door: side of the wall (looking start→end) it opens to",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "openAngle": {
+                  "default": 0,
+                  "description": "door: how far open it is drawn, degrees",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 120
+                },
+                "frameColor": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "style": {
+                  "default": "panel",
+                  "description": "door leaf; sliding = `panes` bypass leaves on two tracks",
+                  "type": "string",
+                  "enum": [
+                    "panel",
+                    "flat",
+                    "louver",
+                    "sliding"
+                  ]
+                },
+                "slideOpen": {
+                  "default": 0,
+                  "description": "sliding door: 0 closed, 1 leaves fully stacked at the hinge side",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "paneWidths": {
+                  "description": "window: relative pane widths from `start`; overrides `panes`",
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "paneSplits": {
+                  "description": "window: per pane, heights (0 bottom – 1 top) of horizontal bars",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "color": {
+                  "description": "door leaf colour",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "offset",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rooms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string"
+          },
+          "polygon": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[x, z] in metres; +x right, +z down on the plan"
+            },
+            "description": "wall centrelines or inner faces, any winding, not self-intersecting"
+          },
+          "floor": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "material": {
+                "default": "oak",
+                "type": "string",
+                "enum": [
+                  "oak",
+                  "light-oak",
+                  "walnut",
+                  "herringbone-oak",
+                  "concrete",
+                  "tile-white",
+                  "tile-grey",
+                  "tile-hex",
+                  "marble",
+                  "carpet"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "direction": {
+                "default": 0,
+                "description": "plank direction in degrees; 0 runs along x",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "ceilingHeight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "wallColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "outdoor": {
+            "default": false,
+            "description": "balcony/terrace: floor only, no ceiling",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "polygon"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fixtures": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "base-cabinet",
+              "wall-cabinet",
+              "tall-cabinet",
+              "island",
+              "fridge",
+              "oven",
+              "cooktop",
+              "sink",
+              "dishwasher",
+              "toilet",
+              "vanity",
+              "bathtub",
+              "shower",
+              "washer",
+              "closet",
+              "radiator",
+              "box",
+              "range",
+              "microwave",
+              "stacked-laundry",
+              "lit-mirror",
+              "medicine-cabinet",
+              "roller-shade",
+              "air-grille",
+              "light-strip",
+              "wire-shelf",
+              "curtain-rod"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "centre of the footprint"
+          },
+          "elevation": {
+            "default": 0,
+            "type": "number",
+            "minimum": 0
+          },
+          "size": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "[width, height, depth]"
+          },
+          "rotation": {
+            "default": 0,
+            "description": "degrees clockwise on the plan; at 0 the front faces +z (down)",
+            "type": "number"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "material": {
+            "type": "string",
+            "enum": [
+              "paint",
+              "tile-white",
+              "tile-grey",
+              "brick",
+              "concrete",
+              "wood",
+              "marble",
+              "metal",
+              "glass",
+              "ceramic"
+            ]
+          },
+          "handles": {
+            "default": "bar",
+            "description": "cabinets: bar pulls, recessed channel, or plain fronts",
+            "type": "string",
+            "enum": [
+              "bar",
+              "channel",
+              "none"
+            ]
+          },
+          "gloss": {
+            "default": false,
+            "description": "cabinets: high-gloss lacquer",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "position",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "viewpoints": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, z] in metres; +x right, +z down on the plan"
+          },
+          "eyeHeight": {
+            "default": 1.6,
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "lookAt": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, z] in metres; +x right, +z down on the plan"
+          },
+          "fov": {
+            "default": 70,
+            "description": "horizontal field of view, degrees",
+            "type": "number",
+            "minimum": 20,
+            "maximum": 110
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "lookAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scaleChecks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "what the source states, e.g. \"Bedroom 12'4\\\" wide\""
+          },
+          "from": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, z] in metres; +x right, +z down on the plan"
+          },
+          "to": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, z] in metres; +x right, +z down on the plan"
+          },
+          "expected": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "stated length in metres"
+          },
+          "tolerance": {
+            "default": 0.1,
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "label",
+          "from",
+          "to",
+          "expected"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "name",
+    "walls",
+    "rooms"
+  ],
+  "additionalProperties": false
+}

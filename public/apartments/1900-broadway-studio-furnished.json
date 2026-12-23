@@ -1,0 +1,2041 @@
+{
+ "format": "apartment-visualizer-project",
+ "version": 1,
+ "apartment": {
+  "format": "apartment-visualizer",
+  "version": 1,
+  "name": "1900 Broadway, studio T6",
+  "source": {
+   "notes": [
+    "Plan geometry: developer floor plan at 181.9 px/m; all printed dimensions agree within 1%.",
+    "Finishes, fixtures and view: walkthrough video. Colours were estimated after white balance.",
+    "Ceilings (2.70 m, 2.40 m under the soffit) are estimated from the video, about +/-0.1 m. Measure on site.",
+    "Window panes follow the video (wide fixed pane left, narrower split pane right), not the plan mullions.",
+    "The video shows the shower fittings at the hall end of the tub; the plan draws the drain at the other end.",
+    "The mechanical closet is slightly shallower than drawn (it reaches past the party wall on the plan)."
+   ]
+  },
+  "site": {
+   "latitude": 37.80826,
+   "longitude": -122.26835,
+   "utcOffset": -7,
+   "northOffset": 80,
+   "floorElevation": 97,
+   "surroundings": {
+    "streetGrid": 101,
+    "cityHeight": 15,
+    "cityRadius": 900,
+    "landmarks": [
+     {
+      "bearing": 63,
+      "distance": 416,
+      "width": 46,
+      "depth": 40,
+      "height": 123,
+      "rotation": -15,
+      "facade": "grid",
+      "color": "#e3e4e0"
+     },
+     {
+      "bearing": 80,
+      "distance": 385,
+      "width": 100,
+      "depth": 24,
+      "height": 119,
+      "rotation": 50,
+      "facade": "vertical-fins",
+      "color": "#dedcd5"
+     },
+     {
+      "bearing": 96.5,
+      "distance": 312,
+      "width": 44,
+      "depth": 44,
+      "height": 113,
+      "facade": "bands",
+      "color": "#c2a48e"
+     },
+     {
+      "bearing": 106.5,
+      "distance": 122,
+      "width": 46,
+      "depth": 42,
+      "height": 90,
+      "rotation": -7,
+      "facade": "grid",
+      "color": "#eadfc6",
+      "sign": {
+       "text": "KAISER PERMANENTE",
+       "color": "#1f6fb2"
+      }
+     },
+     {
+      "bearing": 76.5,
+      "distance": 290,
+      "width": 66,
+      "depth": 70,
+      "height": 19,
+      "rotation": 22,
+      "facade": "bands",
+      "color": "#e4e2da",
+      "roof": "solar"
+     },
+     {
+      "bearing": 63,
+      "distance": 318,
+      "width": 72,
+      "depth": 95,
+      "height": 14,
+      "rotation": 22,
+      "facade": "masonry",
+      "color": "#e0ddd2",
+      "roof": "garden"
+     },
+     {
+      "bearing": 91,
+      "distance": 272,
+      "width": 36,
+      "depth": 30,
+      "height": 12,
+      "rotation": 10,
+      "facade": "masonry",
+      "color": "#cbb3a4"
+     },
+     {
+      "bearing": 64,
+      "distance": 214,
+      "width": 30,
+      "depth": 36,
+      "height": 22,
+      "rotation": 37,
+      "facade": "brick",
+      "color": "#a8624a"
+     },
+     {
+      "bearing": 70,
+      "distance": 238,
+      "width": 18,
+      "depth": 36,
+      "height": 14,
+      "rotation": 31,
+      "facade": "brick",
+      "color": "#b98f62"
+     },
+     {
+      "bearing": 80,
+      "distance": 158,
+      "width": 28,
+      "depth": 40,
+      "height": 12,
+      "rotation": 22,
+      "facade": "masonry",
+      "color": "#e6e3da"
+     },
+     {
+      "bearing": 92,
+      "distance": 190,
+      "width": 48,
+      "depth": 60,
+      "height": 1,
+      "rotation": 10,
+      "color": "#55565a"
+     },
+     {
+      "bearing": 45,
+      "distance": 330,
+      "width": 34,
+      "depth": 30,
+      "height": 80,
+      "rotation": 30,
+      "facade": "grid",
+      "color": "#e6e4dd"
+     },
+     {
+      "bearing": 37,
+      "distance": 262,
+      "width": 38,
+      "depth": 34,
+      "height": 46,
+      "rotation": 20,
+      "facade": "glass",
+      "color": "#8fa2b4"
+     },
+     {
+      "bearing": 50,
+      "distance": 208,
+      "width": 36,
+      "depth": 28,
+      "height": 33,
+      "rotation": 30,
+      "facade": "masonry",
+      "color": "#e8e5dc"
+     },
+     {
+      "bearing": 89,
+      "distance": 1300,
+      "width": 30,
+      "depth": 28,
+      "height": 95,
+      "rotation": 30,
+      "facade": "glass",
+      "color": "#9aa3ad"
+     }
+    ],
+    "water": [
+     {
+      "bearings": [
+       52,
+       104
+      ],
+      "distances": [
+       475,
+       655
+      ]
+     },
+     {
+      "bearings": [
+       96,
+       138
+      ],
+      "distances": [
+       590,
+       1120
+      ]
+     },
+     {
+      "bearings": [
+       88,
+       103
+      ],
+      "distances": [
+       1000,
+       1600
+      ]
+     }
+    ],
+    "parks": [
+     {
+      "bearings": [
+       52,
+       76
+      ],
+      "distances": [
+       390,
+       480
+      ]
+     },
+     {
+      "bearings": [
+       35,
+       90
+      ],
+      "distances": [
+       655,
+       1050
+      ]
+     },
+     {
+      "bearings": [
+       150,
+       175
+      ],
+      "distances": [
+       500,
+       800
+      ]
+     }
+    ],
+    "hills": [
+     {
+      "bearings": [
+       15,
+       125
+      ],
+      "distance": 2600,
+      "height": 95,
+      "color": "#5d6a45"
+     },
+     {
+      "bearings": [
+       5,
+       150
+      ],
+      "distance": 6200,
+      "height": 540,
+      "color": "#5f6647"
+     },
+     {
+      "bearings": [
+       95,
+       185
+      ],
+      "distance": 8500,
+      "height": 380,
+      "color": "#6b6c4e"
+     }
+    ]
+   }
+  },
+  "defaults": {
+   "ceilingHeight": 2.7,
+   "wallThickness": 0.13,
+   "wallColor": "#edebe6",
+   "ceilingColor": "#f3f1ed",
+   "trimColor": "#f3f2ee",
+   "baseboardHeight": 0.1
+  },
+  "walls": [
+   {
+    "id": "window-wall",
+    "start": [
+     -0.1001,
+     -0.0962
+    ],
+    "end": [
+     4.5201,
+     -0.0962
+    ],
+    "thickness": 0.1924,
+    "color": "#1a1b1e",
+    "exterior": true,
+    "openings": [
+     {
+      "id": "windows",
+      "type": "window",
+      "offset": 2.0462,
+      "width": 2.3639,
+      "height": 2.2,
+      "sill": 0.2,
+      "paneWidths": [
+       1.7,
+       1.0
+      ],
+      "paneSplits": [
+       [],
+       [
+        0.42
+       ]
+      ],
+      "frameColor": "#1d1f24"
+     }
+    ]
+   },
+   {
+    "id": "right",
+    "start": [
+     4.5201,
+     -0.0962
+    ],
+    "end": [
+     4.5201,
+     10.6553
+    ],
+    "thickness": 0.2001
+   },
+   {
+    "id": "entry-side",
+    "start": [
+     4.5201,
+     10.6553
+    ],
+    "end": [
+     3.7493,
+     10.6553
+    ],
+    "thickness": 0.2001
+   },
+   {
+    "id": "entry",
+    "start": [
+     3.7493,
+     10.514
+    ],
+    "end": [
+     2.0918,
+     10.514
+    ],
+    "thickness": 0.1374,
+    "exterior": true,
+    "openings": [
+     {
+      "id": "entry-door",
+      "type": "door",
+      "offset": 0.1649,
+      "width": 0.9126,
+      "height": 2.1,
+      "hinge": "start",
+      "swing": "right",
+      "style": "flat"
+     }
+    ]
+   },
+   {
+    "id": "bath-south",
+    "start": [
+     2.0918,
+     10.6553
+    ],
+    "end": [
+     -0.1001,
+     10.6553
+    ],
+    "thickness": 0.2001
+   },
+   {
+    "id": "left",
+    "start": [
+     -0.1001,
+     10.6553
+    ],
+    "end": [
+     -0.1001,
+     -0.0962
+    ],
+    "thickness": 0.2001
+   },
+   {
+    "id": "closet-front",
+    "start": [
+     -0.1001,
+     6.7455
+    ],
+    "end": [
+     2.0918,
+     6.7455
+    ],
+    "thickness": 0.1319,
+    "openings": [
+     {
+      "id": "closet-doors",
+      "type": "door",
+      "offset": 0.298,
+      "width": 1.8307,
+      "height": 2.08,
+      "style": "sliding",
+      "panes": 2,
+      "slideOpen": 0.9,
+      "hinge": "end"
+     }
+    ]
+   },
+   {
+    "id": "closet-back",
+    "start": [
+     -0.1001,
+     7.5399
+    ],
+    "end": [
+     2.0918,
+     7.5399
+    ],
+    "thickness": 0.2364
+   },
+   {
+    "id": "bath-hall",
+    "start": [
+     2.0918,
+     6.7455
+    ],
+    "end": [
+     2.0918,
+     10.6553
+    ],
+    "thickness": 0.1264,
+    "openings": [
+     {
+      "id": "bath-door",
+      "type": "door",
+      "offset": 1.8252,
+      "width": 0.9126,
+      "height": 2.05,
+      "hinge": "start",
+      "swing": "right",
+      "openAngle": 0,
+      "style": "flat"
+     }
+    ]
+   },
+   {
+    "id": "laundry-top",
+    "start": [
+     3.5734,
+     7.0341
+    ],
+    "end": [
+     4.5201,
+     7.0341
+    ],
+    "thickness": 0.2474
+   },
+   {
+    "id": "laundry-front",
+    "start": [
+     3.5734,
+     7.0341
+    ],
+    "end": [
+     3.5734,
+     9.0187
+    ],
+    "thickness": 0.1319,
+    "openings": [
+     {
+      "id": "laundry-doors",
+      "type": "door",
+      "offset": 0.2226,
+      "width": 1.6273,
+      "height": 2.08,
+      "style": "sliding",
+      "panes": 2,
+      "slideOpen": 0.0
+     }
+    ]
+   },
+   {
+    "id": "laundry-bottom",
+    "start": [
+     3.5734,
+     9.0187
+    ],
+    "end": [
+     4.5201,
+     9.0187
+    ],
+    "thickness": 0.1264
+   },
+   {
+    "id": "mech-front",
+    "start": [
+     3.7493,
+     9.0187
+    ],
+    "end": [
+     3.7493,
+     10.6553
+    ],
+    "thickness": 0.1319,
+    "openings": [
+     {
+      "id": "mech-door",
+      "type": "door",
+      "offset": 0.1622,
+      "width": 0.7642,
+      "height": 2.08,
+      "style": "louver"
+     }
+    ]
+   }
+  ],
+  "rooms": [
+   {
+    "id": "studio",
+    "name": "Living & sleeping",
+    "polygon": [
+     [
+      -0.1001,
+      -0.0962
+     ],
+     [
+      4.5201,
+      -0.0962
+     ],
+     [
+      4.5201,
+      2.7213
+     ],
+     [
+      2.155,
+      2.7213
+     ],
+     [
+      2.155,
+      6.7455
+     ],
+     [
+      -0.1001,
+      6.7455
+     ]
+    ],
+    "floor": {
+     "material": "light-oak",
+     "color": "#98754f",
+     "direction": 90
+    },
+    "ceilingHeight": 2.7
+   },
+   {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "polygon": [
+     [
+      2.155,
+      2.7213
+     ],
+     [
+      4.5201,
+      2.7213
+     ],
+     [
+      4.5201,
+      7.0341
+     ],
+     [
+      2.155,
+      7.0341
+     ]
+    ],
+    "floor": {
+     "material": "light-oak",
+     "color": "#98754f",
+     "direction": 90
+    },
+    "ceilingHeight": 2.4
+   },
+   {
+    "id": "hall",
+    "name": "Hall",
+    "polygon": [
+     [
+      2.155,
+      7.0341
+     ],
+     [
+      3.5734,
+      7.0341
+     ],
+     [
+      3.5734,
+      9.0187
+     ],
+     [
+      3.7493,
+      9.0187
+     ],
+     [
+      3.7493,
+      10.514
+     ],
+     [
+      2.0918,
+      10.514
+     ],
+     [
+      2.0918,
+      6.7455
+     ],
+     [
+      2.155,
+      6.7455
+     ]
+    ],
+    "floor": {
+     "material": "light-oak",
+     "color": "#98754f",
+     "direction": 90
+    },
+    "ceilingHeight": 2.4
+   },
+   {
+    "id": "closet",
+    "name": "Closet",
+    "polygon": [
+     [
+      -0.1001,
+      6.7455
+     ],
+     [
+      2.0918,
+      6.7455
+     ],
+     [
+      2.0918,
+      7.5399
+     ],
+     [
+      -0.1001,
+      7.5399
+     ]
+    ],
+    "floor": {
+     "material": "light-oak",
+     "color": "#98754f",
+     "direction": 90
+    },
+    "ceilingHeight": 2.4
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "polygon": [
+     [
+      -0.1001,
+      7.5399
+     ],
+     [
+      2.0918,
+      7.5399
+     ],
+     [
+      2.0918,
+      10.6553
+     ],
+     [
+      -0.1001,
+      10.6553
+     ]
+    ],
+    "floor": {
+     "material": "tile-grey",
+     "color": "#4a433c"
+    },
+    "ceilingHeight": 2.4
+   },
+   {
+    "id": "laundry",
+    "name": "Laundry & coats",
+    "polygon": [
+     [
+      3.5734,
+      7.0341
+     ],
+     [
+      4.5201,
+      7.0341
+     ],
+     [
+      4.5201,
+      9.0187
+     ],
+     [
+      3.5734,
+      9.0187
+     ]
+    ],
+    "floor": {
+     "material": "light-oak",
+     "color": "#98754f",
+     "direction": 90
+    },
+    "ceilingHeight": 2.4
+   },
+   {
+    "id": "mech",
+    "name": "Mechanical",
+    "polygon": [
+     [
+      3.7493,
+      9.0187
+     ],
+     [
+      4.5201,
+      9.0187
+     ],
+     [
+      4.5201,
+      10.6553
+     ],
+     [
+      3.7493,
+      10.6553
+     ]
+    ],
+    "floor": {
+     "material": "concrete"
+    },
+    "ceilingHeight": 2.4
+   }
+  ],
+  "fixtures": [
+   {
+    "id": "window-panel",
+    "type": "box",
+    "position": [
+     0.9896,
+     0.1237
+    ],
+    "size": [
+     1.9131,
+     2.7,
+     0.2474
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Dark panel left of the window",
+    "color": "#1a1b1e",
+    "material": "paint"
+   },
+   {
+    "id": "left-column",
+    "type": "box",
+    "position": [
+     0.1457,
+     0.6322
+    ],
+    "size": [
+     0.2914,
+     2.7,
+     0.7697
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Dark corner column",
+    "color": "#1a1b1e",
+    "material": "paint"
+   },
+   {
+    "id": "window-ledge",
+    "type": "box",
+    "position": [
+     3.1281,
+     0.0742
+    ],
+    "size": [
+     2.3639,
+     0.2,
+     0.1484
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Window ledge",
+    "color": "#1a1b1e",
+    "material": "paint"
+   },
+   {
+    "id": "right-column",
+    "type": "box",
+    "position": [
+     4.365,
+     0.5278
+    ],
+    "size": [
+     0.11,
+     2.7,
+     1.0555
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "White column",
+    "color": "#f1efea",
+    "material": "paint"
+   },
+   {
+    "id": "shade-left",
+    "type": "roller-shade",
+    "position": [
+     2.4629,
+     0.0495
+    ],
+    "size": [
+     0.9896,
+     0.13,
+     0.099
+    ],
+    "elevation": 2.42,
+    "rotation": 0,
+    "color": "#b9babb"
+   },
+   {
+    "id": "shade-right",
+    "type": "roller-shade",
+    "position": [
+     3.6339,
+     0.0495
+    ],
+    "size": [
+     1.2864,
+     0.13,
+     0.099
+    ],
+    "elevation": 2.42,
+    "rotation": 0,
+    "color": "#b9babb"
+   },
+   {
+    "id": "base-drawers",
+    "type": "base-cabinet",
+    "position": [
+     4.1176,
+     2.9714
+    ],
+    "size": [
+     0.4563,
+     0.915,
+     0.6047
+    ],
+    "elevation": 0,
+    "rotation": 90,
+    "color": "#161617",
+    "handles": "channel"
+   },
+   {
+    "id": "range",
+    "type": "range",
+    "position": [
+     4.1176,
+     3.5816
+    ],
+    "size": [
+     0.7642,
+     0.93,
+     0.6047
+    ],
+    "elevation": 0,
+    "rotation": 90,
+    "color": "#3f3a39"
+   },
+   {
+    "id": "base-sink",
+    "type": "base-cabinet",
+    "position": [
+     4.1176,
+     4.6537
+    ],
+    "size": [
+     1.3799,
+     0.915,
+     0.6047
+    ],
+    "elevation": 0,
+    "rotation": 90,
+    "color": "#161617",
+    "handles": "channel"
+   },
+   {
+    "id": "dishwasher",
+    "type": "dishwasher",
+    "position": [
+     4.1176,
+     5.646
+    ],
+    "size": [
+     0.6047,
+     0.915,
+     0.6047
+    ],
+    "elevation": 0,
+    "rotation": 90,
+    "color": "#3f3a39"
+   },
+   {
+    "id": "sink",
+    "type": "sink",
+    "position": [
+     4.1121,
+     4.9313
+    ],
+    "size": [
+     0.5278,
+     0.38,
+     0.4728
+    ],
+    "elevation": 0.915,
+    "rotation": 90,
+    "name": "Sink with black tap"
+   },
+   {
+    "id": "backsplash",
+    "type": "box",
+    "position": [
+     4.4118,
+     4.3458
+    ],
+    "size": [
+     0.0165,
+     0.535,
+     3.2051
+    ],
+    "elevation": 0.915,
+    "rotation": 0,
+    "name": "Marble backsplash",
+    "material": "marble",
+    "color": "#eceae7"
+   },
+   {
+    "id": "upper-left",
+    "type": "wall-cabinet",
+    "position": [
+     4.2551,
+     2.9714
+    ],
+    "size": [
+     0.4563,
+     0.82,
+     0.3299
+    ],
+    "elevation": 1.45,
+    "rotation": 90,
+    "color": "#f3f3f1",
+    "handles": "none",
+    "gloss": true
+   },
+   {
+    "id": "upper-micro",
+    "type": "wall-cabinet",
+    "position": [
+     4.2551,
+     3.5816
+    ],
+    "size": [
+     0.7642,
+     0.4,
+     0.3299
+    ],
+    "elevation": 1.87,
+    "rotation": 90,
+    "color": "#f3f3f1",
+    "handles": "none",
+    "gloss": true
+   },
+   {
+    "id": "microwave",
+    "type": "microwave",
+    "position": [
+     4.2221,
+     3.5816
+    ],
+    "size": [
+     0.7642,
+     0.42,
+     0.3958
+    ],
+    "elevation": 1.45,
+    "rotation": 90,
+    "color": "#3f3a39"
+   },
+   {
+    "id": "upper-right",
+    "type": "wall-cabinet",
+    "position": [
+     4.2551,
+     4.956
+    ],
+    "size": [
+     1.9846,
+     0.82,
+     0.3299
+    ],
+    "elevation": 1.45,
+    "rotation": 90,
+    "color": "#f3f3f1",
+    "handles": "none",
+    "gloss": true
+   },
+   {
+    "id": "undercab-left",
+    "type": "light-strip",
+    "position": [
+     4.2936,
+     2.9742
+    ],
+    "size": [
+     0.3958,
+     0.012,
+     0.033
+    ],
+    "elevation": 1.436,
+    "rotation": 90
+   },
+   {
+    "id": "undercab-right",
+    "type": "light-strip",
+    "position": [
+     4.2936,
+     4.956
+    ],
+    "size": [
+     1.9186,
+     0.012,
+     0.033
+    ],
+    "elevation": 1.436,
+    "rotation": 90
+   },
+   {
+    "id": "fridge-panel",
+    "type": "box",
+    "position": [
+     4.0599,
+     5.9676
+    ],
+    "size": [
+     0.7202,
+     2.27,
+     0.0385
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Dark side panel",
+    "color": "#1a1b1e",
+    "material": "paint"
+   },
+   {
+    "id": "fridge",
+    "type": "fridge",
+    "position": [
+     3.972,
+     6.4486
+    ],
+    "size": [
+     0.8246,
+     1.78,
+     0.7642
+    ],
+    "elevation": 0,
+    "rotation": 90,
+    "color": "#3f3a39"
+   },
+   {
+    "id": "over-fridge",
+    "type": "wall-cabinet",
+    "position": [
+     4.0902,
+     6.4486
+    ],
+    "size": [
+     0.9236,
+     0.45,
+     0.6597
+    ],
+    "elevation": 1.82,
+    "rotation": 90,
+    "color": "#1a1b1e",
+    "handles": "none"
+   },
+   {
+    "id": "ac-cassette",
+    "type": "air-grille",
+    "position": [
+     3.6888,
+     4.9478
+    ],
+    "size": [
+     0.5058,
+     0.02,
+     0.5058
+    ],
+    "elevation": 2.38,
+    "rotation": 0,
+    "color": "#f4f3f0"
+   },
+   {
+    "id": "closet-shelf",
+    "type": "wire-shelf",
+    "position": [
+     1.0143,
+     7.243
+    ],
+    "size": [
+     2.0286,
+     0.08,
+     0.3573
+    ],
+    "elevation": 1.7,
+    "rotation": 0
+   },
+   {
+    "id": "laundry",
+    "type": "stacked-laundry",
+    "position": [
+     4.0269,
+     7.6223
+    ],
+    "size": [
+     0.6102,
+     1.75,
+     0.6432
+    ],
+    "elevation": 0,
+    "rotation": 90
+   },
+   {
+    "id": "laundry-chase",
+    "type": "box",
+    "position": [
+     4.3321,
+     8.5239
+    ],
+    "size": [
+     0.1759,
+     2.4,
+     0.8631
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Chase",
+    "color": "#f1efea",
+    "material": "paint"
+   },
+   {
+    "id": "coat-shelf",
+    "type": "wire-shelf",
+    "position": [
+     4.0929,
+     8.5239
+    ],
+    "size": [
+     0.8631,
+     0.08,
+     0.3024
+    ],
+    "elevation": 1.7,
+    "rotation": 90
+   },
+   {
+    "id": "bath-chase",
+    "type": "box",
+    "position": [
+     0.2144,
+     8.1913
+    ],
+    "size": [
+     0.4288,
+     2.4,
+     1.0665
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Chase",
+    "color": "#f1efea",
+    "material": "paint"
+   },
+   {
+    "id": "tub-return",
+    "type": "box",
+    "position": [
+     1.9901,
+     8.0649
+    ],
+    "size": [
+     0.077,
+     2.4,
+     0.8136
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Tub end wall",
+    "material": "marble",
+    "color": "#e6e2da"
+   },
+   {
+    "id": "tub",
+    "type": "bathtub",
+    "position": [
+     1.1902,
+     8.0374
+    ],
+    "size": [
+     1.5228,
+     0.52,
+     0.7587
+    ],
+    "elevation": 0,
+    "rotation": 0,
+    "name": "Alcove tub"
+   },
+   {
+    "id": "tub-back",
+    "type": "box",
+    "position": [
+     1.1902,
+     7.6649
+    ],
+    "size": [
+     1.5228,
+     1.88,
+     0.0137
+    ],
+    "elevation": 0.52,
+    "rotation": 0,
+    "name": "Marble surround",
+    "material": "marble",
+    "color": "#e6e2da"
+   },
+   {
+    "id": "tub-side",
+    "type": "box",
+    "position": [
+     0.4357,
+     8.0443
+    ],
+    "size": [
+     0.0137,
+     1.88,
+     0.7449
+    ],
+    "elevation": 0.52,
+    "rotation": 0,
+    "name": "Marble surround",
+    "material": "marble",
+    "color": "#e6e2da"
+   },
+   {
+    "id": "rod",
+    "type": "curtain-rod",
+    "position": [
+     1.1971,
+     8.4277
+    ],
+    "size": [
+     1.5091,
+     0.03,
+     0.1319
+    ],
+    "elevation": 2.0,
+    "rotation": 0,
+    "color": "#17181a"
+   },
+   {
+    "id": "toilet",
+    "type": "toilet",
+    "position": [
+     0.4508,
+     10.1897
+    ],
+    "size": [
+     0.4948,
+     0.76,
+     0.7312
+    ],
+    "elevation": 0,
+    "rotation": 180
+   },
+   {
+    "id": "vanity",
+    "type": "vanity",
+    "position": [
+     1.5201,
+     10.2749
+    ],
+    "size": [
+     1.017,
+     1.03,
+     0.5607
+    ],
+    "elevation": 0,
+    "rotation": 180,
+    "color": "#17161a"
+   },
+   {
+    "id": "mirror",
+    "type": "lit-mirror",
+    "position": [
+     1.5228,
+     10.5388
+    ],
+    "size": [
+     0.7806,
+     0.9,
+     0.033
+    ],
+    "elevation": 1.02,
+    "rotation": 180
+   },
+   {
+    "id": "medicine",
+    "type": "medicine-cabinet",
+    "position": [
+     2.0121,
+     9.8131
+    ],
+    "size": [
+     0.3299,
+     0.65,
+     0.033
+    ],
+    "elevation": 1.25,
+    "rotation": 90
+   }
+  ],
+  "viewpoints": [
+   {
+    "id": "entry",
+    "name": "From the door",
+    "position": [
+     2.8642,
+     8.0539
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     3.0841,
+     0.0
+    ],
+    "fov": 70
+   },
+   {
+    "id": "window",
+    "name": "Window",
+    "position": [
+     1.5998,
+     3.9857
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     3.0841,
+     0.0
+    ],
+    "fov": 80
+   },
+   {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "position": [
+     0.2804,
+     4.3705
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     4.42,
+     4.4805
+    ],
+    "fov": 80
+   },
+   {
+    "id": "closet",
+    "name": "Closet & hall",
+    "position": [
+     1.5998,
+     2.1165
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     2.0946,
+     8.0539
+    ],
+    "fov": 78
+   },
+   {
+    "id": "view",
+    "name": "The view",
+    "position": [
+     3.1391,
+     0.9071
+    ],
+    "eyeHeight": 1.55,
+    "lookAt": [
+     3.1941,
+     0.0
+    ],
+    "fov": 80
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "position": [
+     1.5998,
+     8.6586
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     0.8851,
+     10.5553
+    ],
+    "fov": 88
+   },
+   {
+    "id": "tub",
+    "name": "Tub",
+    "position": [
+     1.16,
+     9.923
+    ],
+    "eyeHeight": 1.5,
+    "lookAt": [
+     1.2259,
+     7.724
+    ],
+    "fov": 80
+   }
+  ],
+  "scaleChecks": [
+   {
+    "label": "Living 14'6\" wide",
+    "from": [
+     0.0,
+     2.0066
+    ],
+    "to": [
+     4.42,
+     2.0066
+    ],
+    "expected": 4.4196,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Living 9'0\" + sleeping 12'11\" long",
+    "from": [
+     1.4349,
+     0.0
+    ],
+    "to": [
+     1.4349,
+     6.6795
+    ],
+    "expected": 6.6802,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Sleeping area 7'1\" + kitchen 7'5\" wide",
+    "from": [
+     0.0,
+     4.7554
+    ],
+    "to": [
+     4.42,
+     4.7554
+    ],
+    "expected": 4.4196,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Kitchen 13'8\" long",
+    "from": [
+     4.0737,
+     2.7433
+    ],
+    "to": [
+     4.0737,
+     6.9104
+    ],
+    "expected": 4.1656,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Bath 6'8\" wide",
+    "from": [
+     0.0,
+     9.1534
+    ],
+    "to": [
+     2.0286,
+     9.1534
+    ],
+    "expected": 2.032,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Bath 9'6\" long",
+    "from": [
+     1.16,
+     7.6581
+    ],
+    "to": [
+     1.16,
+     10.5553
+    ],
+    "expected": 2.8956,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Tub 5 ft (standard)",
+    "from": [
+     0.4288,
+     8.0539
+    ],
+    "to": [
+     1.9516,
+     8.0539
+    ],
+    "expected": 1.524,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Range 30 in (standard)",
+    "from": [
+     4.0737,
+     3.1996
+    ],
+    "to": [
+     4.0737,
+     3.9637
+    ],
+    "expected": 0.762,
+    "tolerance": 0.05
+   },
+   {
+    "label": "Entry door 36 in (standard)",
+    "from": [
+     2.6718,
+     10.5113
+    ],
+    "to": [
+     3.5844,
+     10.5113
+    ],
+    "expected": 0.9144,
+    "tolerance": 0.05
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "rug",
+   "assetId": "rug",
+   "position": [
+    1.6658,
+    0.0,
+    1.9681
+   ],
+   "rotation": 0.0,
+   "dims": [
+    2.69,
+    0.012,
+    3.02
+   ],
+   "color": "#77706a"
+  },
+  {
+   "id": "bed",
+   "assetId": "bed-queen",
+   "position": [
+    1.095,
+    0.0,
+    2.0341
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    1.7,
+    1.05,
+    2.15
+   ],
+   "color": "#727375"
+  },
+  {
+   "id": "armchair",
+   "assetId": "armchair",
+   "position": [
+    1.7372,
+    0.0,
+    0.7532
+   ],
+   "rotation": -0.61,
+   "dims": [
+    0.8,
+    0.82,
+    0.82
+   ],
+   "color": "#9a9180"
+  },
+  {
+   "id": "floor-lamp",
+   "assetId": "floor-lamp",
+   "position": [
+    0.5278,
+    0.0,
+    0.4948
+   ],
+   "rotation": 0.0,
+   "dims": [
+    0.4,
+    1.55,
+    0.4
+   ],
+   "light": {
+    "on": true,
+    "lumens": 700,
+    "temperature": 2700
+   }
+  },
+  {
+   "id": "plant-window",
+   "assetId": "plant-fiddle",
+   "position": [
+    3.8813,
+    0.0,
+    0.5223
+   ],
+   "rotation": 0.4,
+   "dims": [
+    0.65,
+    1.55,
+    0.65
+   ]
+  },
+  {
+   "id": "tv-unit",
+   "assetId": "tv-unit",
+   "position": [
+    4.22,
+    0.0,
+    1.8692
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    1.45,
+    0.45,
+    0.36
+   ]
+  },
+  {
+   "id": "tv",
+   "assetId": "tv",
+   "position": [
+    4.22,
+    0.45,
+    1.8692
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    1.1,
+    0.69,
+    0.24
+   ]
+  },
+  {
+   "id": "side-table",
+   "assetId": "side-table",
+   "position": [
+    0.3628,
+    0.0,
+    3.326
+   ],
+   "rotation": 0.0,
+   "dims": [
+    0.48,
+    0.52,
+    0.48
+   ],
+   "color": "#2c2e31"
+  },
+  {
+   "id": "table-lamp",
+   "assetId": "table-lamp",
+   "position": [
+    0.3628,
+    0.52,
+    3.326
+   ],
+   "rotation": 0,
+   "dims": [
+    0.3,
+    0.46,
+    0.3
+   ],
+   "light": {
+    "on": true,
+    "lumens": 400,
+    "temperature": 2700
+   }
+  },
+  {
+   "id": "plant-wall",
+   "assetId": "plant-fiddle",
+   "position": [
+    0.3079,
+    0.0,
+    4.0407
+   ],
+   "rotation": 1.2,
+   "dims": [
+    0.5,
+    1.25,
+    0.5
+   ]
+  },
+  {
+   "id": "console",
+   "assetId": "bookcase-low",
+   "position": [
+    0.17,
+    0.0,
+    5.1952
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.93,
+    0.76,
+    0.3
+   ]
+  },
+  {
+   "id": "art",
+   "assetId": "framed-art",
+   "position": [
+    0.0,
+    1.62,
+    5.1952
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.75,
+    0.95,
+    0.035
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "table",
+   "assetId": "round-table",
+   "position": [
+    1.9296,
+    0.0,
+    4.9203
+   ],
+   "rotation": 0.0,
+   "dims": [
+    1.05,
+    0.75,
+    1.6
+   ],
+   "color": "#e9e5dc"
+  },
+  {
+   "id": "chair-1",
+   "assetId": "dining-chair",
+   "position": [
+    1.2259,
+    0.0,
+    4.5629
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ],
+   "color": "#a09990"
+  },
+  {
+   "id": "chair-2",
+   "assetId": "dining-chair",
+   "position": [
+    1.2259,
+    0.0,
+    5.2776
+   ],
+   "rotation": 1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ],
+   "color": "#a09990"
+  },
+  {
+   "id": "chair-3",
+   "assetId": "dining-chair",
+   "position": [
+    2.6333,
+    0.0,
+    4.5629
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ],
+   "color": "#a09990"
+  },
+  {
+   "id": "chair-4",
+   "assetId": "dining-chair",
+   "position": [
+    2.6333,
+    0.0,
+    5.2776
+   ],
+   "rotation": -1.5708,
+   "dims": [
+    0.46,
+    0.82,
+    0.52
+   ],
+   "color": "#a09990"
+  },
+  {
+   "id": "vase",
+   "assetId": "vase",
+   "position": [
+    1.9296,
+    0.75,
+    4.9203
+   ],
+   "rotation": 0,
+   "dims": [
+    0.16,
+    0.28,
+    0.16
+   ]
+  },
+  {
+   "id": "runner",
+   "assetId": "rug",
+   "position": [
+    2.8092,
+    0.0,
+    8.4662
+   ],
+   "rotation": 0.0,
+   "dims": [
+    0.8,
+    0.01,
+    2.39
+   ],
+   "color": "#62594d"
+  },
+  {
+   "id": "bath-mat",
+   "assetId": "rug",
+   "position": [
+    1.3799,
+    0.0,
+    9.5107
+   ],
+   "rotation": 0.0,
+   "dims": [
+    0.95,
+    0.012,
+    0.52
+   ],
+   "color": "#3c3a38"
+  },
+  {
+   "id": "downlight-1",
+   "assetId": "downlight",
+   "position": [
+    3.5789,
+    2.4,
+    3.7658
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "downlight-2",
+   "assetId": "downlight",
+   "position": [
+    3.5789,
+    2.4,
+    4.5629
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "downlight-3",
+   "assetId": "downlight",
+   "position": [
+    3.5789,
+    2.4,
+    5.7449
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "downlight-4",
+   "assetId": "downlight",
+   "position": [
+    2.9192,
+    2.4,
+    7.3392
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "downlight-5",
+   "assetId": "downlight",
+   "position": [
+    2.9192,
+    2.4,
+    9.0434
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 3000
+   }
+  },
+  {
+   "id": "downlight-6",
+   "assetId": "downlight",
+   "position": [
+    1.1875,
+    2.4,
+    8.0539
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 4000
+   }
+  },
+  {
+   "id": "downlight-7",
+   "assetId": "downlight",
+   "position": [
+    1.16,
+    2.4,
+    9.5382
+   ],
+   "rotation": 0,
+   "dims": [
+    0.15,
+    0.03,
+    0.15
+   ],
+   "light": {
+    "on": true,
+    "lumens": 750,
+    "temperature": 4000
+   }
+  }
+ ],
+ "imported": [],
+ "env": {
+  "time": 15,
+  "day": 172,
+  "weather": "clear",
+  "exposure": 0,
+  "lampsOn": true
+ }
+}

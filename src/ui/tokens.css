@@ -1,0 +1,26 @@
+:root {
+  /* One material: dark, slightly warm, translucent. Legible over white daylight and black night. */
+  --material: rgba(27, 26, 25, 0.8);
+  --material-solid: #232221;
+  --edge: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(10, 8, 6, 0.18), 0 16px 40px rgba(10, 8, 6, 0.24);
+
+  --text: #f6f4f1;
+  --text-2: #cbc7c0;
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill-hover: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.09);
+
+  /* Low sun. The only accent: active and selected. */
+  --accent: #ffc46b;
+  --accent-ink: #231803;
+  --accent-soft: rgba(255, 196, 107, 0.17);
+  --danger: #ff9d8a;
+
+  --r-pill: 999px;
+  --r-panel: 16px;
+  --r-control: 9px;
+  --gap: 12px;
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --fast: 140ms var(--ease);
+}

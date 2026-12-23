@@ -1,0 +1,36 @@
+import * as THREE from 'three';
+
+/** Live three.js objects shared between scene modules without going through React. */
+export const sceneRefs = {
+  /** Walls, floors, ceilings and fixtures. Children carry the userData described in apartment/geometry.ts. */
+  shell: null as THREE.Group | null,
+  /** Placed item id → its root group (userData.itemId). */
+  items: new Map<string, THREE.Group>(),
+  /** The point the camera is looking at / orbiting. */
+  target: new THREE.Vector3(),
+  scene: null as THREE.Scene | null,
+  camera: null as THREE.PerspectiveCamera | null,
+  /** The neighbourhood outside the windows. */
+  /** The eye is inside a room, in any camera mode: show the real outdoors instead of the studio backdrop. */
+  inside: false,
+  exterior: null as THREE.Group | null,
+  /** Average dollhouse backdrop colour, as displayed (linear). */
+  backdrop: new THREE.Color(),
+  sky: null as THREE.DataTexture | null,
+  /** Current auto exposure including the user's compensation. */
+  exposure: 1,
+  /** False while bounced light or exposure is still catching up. */
+  settled: false,
+  /** Linear RGB gain that partly neutralises the colour of the light. */
+  whiteBalance: new THREE.Vector3(1, 1, 1),
+};
+
+/** Bumped whenever something that affects light changes; the GI controller watches it. */
+export const lightingVersion = { value: 0 };
+export const invalidateLighting = () => { lightingVersion.value++; wake.now(); };
+
+/** Rendering sleeps while nothing changes; anything that changes the picture calls this. Set by the viewport. */
+export const wake = { now: () => {} };
+
+// Handy when inspecting the running app from the browser console.
+if (import.meta.env?.DEV && typeof window !== 'undefined') Object.assign(window, { sceneRefs, lightingVersion, invalidateLighting });

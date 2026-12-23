@@ -1,0 +1,44 @@
+{
+  "latitude": 37.80826,
+  "longitude": -122.26835,
+  "utcOffset": -7,
+  "northOffset": 80,
+  "floorElevation": 97,
+  "surroundings": {
+    "streetGrid": 101,
+    "cityHeight": 15,
+    "cityRadius": 900,
+    "landmarks": [
+      { "bearing": 63, "distance": 416, "width": 46, "depth": 40, "height": 123, "rotation": -15, "facade": "grid", "color": "#e3e4e0" },
+      { "bearing": 80, "distance": 385, "width": 100, "depth": 24, "height": 119, "rotation": 50, "facade": "vertical-fins", "color": "#dedcd5" },
+      { "bearing": 96.5, "distance": 312, "width": 44, "depth": 44, "height": 113, "facade": "bands", "color": "#c2a48e" },
+      { "bearing": 106.5, "distance": 122, "width": 46, "depth": 42, "height": 90, "rotation": -7, "facade": "grid", "color": "#eadfc6", "sign": { "text": "KAISER PERMANENTE", "color": "#1f6fb2" } },
+      { "bearing": 76.5, "distance": 290, "width": 66, "depth": 70, "height": 19, "rotation": 22, "facade": "bands", "color": "#e4e2da", "roof": "solar" },
+      { "bearing": 63, "distance": 318, "width": 72, "depth": 95, "height": 14, "rotation": 22, "facade": "masonry", "color": "#e0ddd2", "roof": "garden" },
+      { "bearing": 91, "distance": 272, "width": 36, "depth": 30, "height": 12, "rotation": 10, "facade": "masonry", "color": "#cbb3a4" },
+      { "bearing": 64, "distance": 214, "width": 30, "depth": 36, "height": 22, "rotation": 37, "facade": "brick", "color": "#a8624a" },
+      { "bearing": 70, "distance": 238, "width": 18, "depth": 36, "height": 14, "rotation": 31, "facade": "brick", "color": "#b98f62" },
+      { "bearing": 80, "distance": 158, "width": 28, "depth": 40, "height": 12, "rotation": 22, "facade": "masonry", "color": "#e6e3da" },
+      { "bearing": 92, "distance": 190, "width": 48, "depth": 60, "height": 1, "rotation": 10, "color": "#55565a" },
+      { "bearing": 45, "distance": 330, "width": 34, "depth": 30, "height": 80, "rotation": 30, "facade": "grid", "color": "#e6e4dd" },
+      { "bearing": 37, "distance": 262, "width": 38, "depth": 34, "height": 46, "rotation": 20, "facade": "glass", "color": "#8fa2b4" },
+      { "bearing": 50, "distance": 208, "width": 36, "depth": 28, "height": 33, "rotation": 30, "facade": "masonry", "color": "#e8e5dc" },
+      { "bearing": 89, "distance": 1300, "width": 30, "depth": 28, "height": 95, "rotation": 30, "facade": "glass", "color": "#9aa3ad" }
+    ],
+    "water": [
+      { "bearings": [52, 104], "distances": [475, 655] },
+      { "bearings": [96, 138], "distances": [590, 1120] },
+      { "bearings": [88, 103], "distances": [1000, 1600] }
+    ],
+    "parks": [
+      { "bearings": [52, 76], "distances": [390, 480] },
+      { "bearings": [35, 90], "distances": [655, 1050] },
+      { "bearings": [150, 175], "distances": [500, 800] }
+    ],
+    "hills": [
+      { "bearings": [15, 125], "distance": 2600, "height": 95, "color": "#5d6a45" },
+      { "bearings": [5, 150], "distance": 6200, "height": 540, "color": "#5f6647" },
+      { "bearings": [95, 185], "distance": 8500, "height": 380, "color": "#6b6c4e" }
+    ]
+  }
+}
