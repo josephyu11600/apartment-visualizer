@@ -21,13 +21,15 @@ export const sceneRefs = {
   exposure: 1,
   /** False while bounced light or exposure is still catching up. */
   settled: false,
+  /** Shows the piece being placed at a screen position; true if it fits there. Set by Interaction. */
+  tryPlace: null as ((x: number, y: number) => boolean) | null,
   /** Linear RGB gain that partly neutralises the colour of the light. */
   whiteBalance: new THREE.Vector3(1, 1, 1),
 };
 
 /** Bumped whenever something that affects light changes; the GI controller watches it. */
-export const lightingVersion = { value: 0 };
-export const invalidateLighting = () => { lightingVersion.value++; wake.now(); };
+export const lightingVersion = { value: 0, /** As `value`, but not counting changes of the sky alone. */ indoors: 0 };
+export const invalidateLighting = (skyOnly = false) => { lightingVersion.value++; if (!skyOnly) lightingVersion.indoors++; wake.now(); };
 
 /** Rendering sleeps while nothing changes; anything that changes the picture calls this. Set by the viewport. */
 export const wake = { now: () => {} };

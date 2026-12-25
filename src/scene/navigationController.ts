@@ -40,6 +40,8 @@ interface Pose {
   /** Visible height at the target, metres. */
   height: number;
   fov: number;
+  /** What orbiting turns about, when that is not the target. */
+  focus?: THREE.Vector3;
 }
 
 type Gesture = 'orbit' | 'pan' | 'look';
@@ -312,7 +314,7 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
       apply(to);
       pivot.copy(to.target);
       if (mode() === 'orbit') {
-        clampFocus(bounds, rig.focus.copy(flight?.focus ?? to.target));
+        clampFocus(bounds, rig.focus.copy(flight?.focus ?? to.focus ?? to.target));
         adopt(rig, camera.position, view.yaw, view.pitch);
         show();
       }
@@ -342,20 +344,43 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
 
   const aspect = () => el.clientWidth / Math.max(1, el.clientHeight);
 
+  /** The part of the canvas no toolbar covers, as fractions: its size, and how far its centre sits above the middle. */
+  const openArea = () => {
+    const canvas = el.getBoundingClientRect();
+    let top = 0, bottom = 0;
+    for (const bar of document.querySelectorAll('.app > :is(.project, .toolbar, .history, .daylight, .dock, .itembar)')) {
+      const r = bar.getBoundingClientRect();
+      if (!r.height) continue;
+      if (r.top + r.height / 2 < canvas.top + canvas.height / 2) top = Math.max(top, r.bottom - canvas.top);
+      else bottom = Math.max(bottom, canvas.bottom - r.top);
+    }
+    const height = Math.max(1, canvas.height);
+    top /= height; bottom /= height;
+    return { size: Math.max(0.4, 1 - top - bottom), rise: (bottom - top) / 2 };
+  };
+
   const orbitHome = (a: Apartment): Pose => {
     const box = apartmentBounds(a);
     const size = box.getSize(new THREE.Vector3());
     const target = box.getCenter(new THREE.Vector3()).setY(FOCUS_HEIGHT);
-    const angle = Math.atan(halfTan(ORBIT_FOV) * Math.min(1, aspect()));
+    const open = openArea();
+    const angle = Math.atan(halfTan(ORBIT_FOV) * Math.min(open.size, aspect()));
     const distance = (Math.hypot(size.x, size.z) / 2 / Math.sin(angle)) * 0.92;
-    return poseAt(new THREE.Vector3(0.35, 0.85, 0.75).normalize().multiplyScalar(distance).add(target), target, ORBIT_FOV);
+    const direction = new THREE.Vector3(0.35, 0.85, 0.75).normalize();
+    const pose = poseAt(direction.clone().multiplyScalar(distance).add(target), target, ORBIT_FOV);
+    // Look a little below the middle, so the model rises clear of the bars; it still turns about its own centre.
+    const up = new THREE.Vector3(0, 1, 0).addScaledVector(direction, -direction.y).normalize();
+    return { ...pose, target: target.clone().addScaledVector(up, -open.rise * pose.height), focus: target };
   };
 
   const planHome = (a: Apartment): Pose => {
     const box = apartmentBounds(a);
     const size = box.getSize(new THREE.Vector3());
     const target = box.getCenter(new THREE.Vector3()).setY(0);
-    return { target, yaw: 0, pitch: -Math.PI / 2, height: Math.max(size.z, size.x / aspect()) * 1.12, fov: PLAN_FOV };
+    const open = openArea();
+    const height = Math.max(size.z / open.size, size.x / aspect()) * 1.08;
+    target.z += open.rise * height;
+    return { target, yaw: 0, pitch: -Math.PI / 2, height, fov: PLAN_FOV };
   };
 
   /** A tall, narrow screen needs a taller lens, or walking feels like looking down a tube. */

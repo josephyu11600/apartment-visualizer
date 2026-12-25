@@ -63,7 +63,7 @@ export function computeSky(env: Environment, site: Apartment['site']): SkyState 
   // Direct beam: Kasten–Young air mass with per-channel extinction, so low sun goes orange by itself.
   const airMass = 1 / (Math.max(0.0, Math.sin(altitude)) + 0.50572 * Math.pow(Math.max(0.1, degrees + 6.07995), -1.6364));
   const haze = env.weather === 'clear' ? 0.09 : 0.26;
-  const beam = [0.045, 0.1, 0.225].map((rayleigh) => Math.exp(-(rayleigh + haze) * airMass));
+  const beam = [0.05, 0.093, 0.165].map((rayleigh) => Math.exp(-(rayleigh + haze) * airMass));
   const peak = Math.max(...beam, 1e-6);
   const visibleSun = smooth(-0.6, 1.5, degrees) * (env.weather === 'overcast' ? 0 : 1);
   const sunIntensity = 125 * peak * visibleSun;
@@ -141,20 +141,32 @@ export function computeSky(env: Environment, site: Apartment['site']): SkyState 
 }
 
 /** Equirectangular sky shared by the live background, the reflections and the path tracer. */
-export function skyTexture(sky: SkyState, target?: THREE.DataTexture, width = 512) {
+/** `quick` computes every fourth point and blends between them, for while the time is being dragged. */
+export function skyTexture(sky: SkyState, target?: THREE.DataTexture, width = 512, quick = false) {
   const height = width / 2;
   const texture = target ?? new THREE.DataTexture(new Float32Array(width * height * 4), width, height, THREE.RGBAFormat, THREE.FloatType);
   const data = texture.image.data as Float32Array;
   const rgb = [0, 0, 0];
-  for (let j = 0; j < height; j++) {
+  const step = quick ? 4 : 1;
+  for (let j = 0; j < height; j += step) {
     const elevation = ((j + 0.5) / height - 0.5) * Math.PI;
     const y = Math.sin(elevation), c = Math.cos(elevation);
-    for (let i = 0; i < width; i++) {
+    for (let i = 0; i < width; i += step) {
       // Matches three's equirectUv: u = atan2(z, x) / 2π + 0.5
       const phi = ((i + 0.5) / width - 0.5) * 2 * Math.PI;
       sky.radiance(Math.cos(phi) * c, y, Math.sin(phi) * c, rgb);
       const o = (j * width + i) * 4;
       data[o] = rgb[0]!; data[o + 1] = rgb[1]!; data[o + 2] = rgb[2]!; data[o + 3] = 1;
+    }
+  }
+  if (quick) {
+    for (let j = 0; j < height; j += step) for (let i = 0; i < width; i++) {
+      const from = i - (i % step), t = (i % step) / step, a = (j * width + from) * 4, b = (j * width + ((from + step) % width)) * 4, o = (j * width + i) * 4;
+      if (t) for (let k = 0; k < 4; k++) data[o + k] = data[a + k]! * (1 - t) + data[b + k]! * t;
+    }
+    for (let j = 0; j < height; j++) {
+      const from = j - (j % step), t = (j % step) / step, a = from * width * 4, b = Math.min(from + step, height - step) * width * 4, o = j * width * 4;
+      if (t) for (let k = 0; k < width * 4; k++) data[o + k] = data[a + k]! * (1 - t) + data[b + k]! * t;
     }
   }
   // three caches the cube map it makes from an equirect background and ignores later versions; disposing drops that cache.

@@ -103,7 +103,7 @@ function FloatingToolbar() {
             </span>
           </span>
           <Tip label="Save the picture as an image file">
-            <button className="ib" aria-label="Save image" onClick={() => dispatchEvent(new CustomEvent('viewport:save-image'))}>
+            <button className="ib" aria-label="Save image" disabled={!s.photo.clean} onClick={() => dispatchEvent(new CustomEvent('viewport:save-image'))}>
               <Download />
             </button>
           </Tip>

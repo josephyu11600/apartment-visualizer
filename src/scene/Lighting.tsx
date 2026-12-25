@@ -6,7 +6,7 @@ import { getAsset } from '../catalog';
 import { tiltQuaternion, transformPoint } from '../catalog/orientation';
 import { useStore } from '../store';
 import type { Apartment } from '../apartment/schema';
-import { LightingController } from './LightingController';
+import { LightingController, type LampLight } from './LightingController';
 import { navigation } from './navigation';
 import { invalidateLighting, sceneRefs } from './refs';
 import { computeSky, skyTexture, type SkyState } from './sun';
@@ -48,6 +48,7 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
   const items = useStore((s) => s.items);
   const imported = useStore((s) => s.imported);
   const { time, day, weather, lampsOn } = env;
+  const skyChanged = useRef(0);
 
   const controller = useMemo(() => ({ current: null as LightingController | null }), []);
   useEffect(() => {
@@ -60,7 +61,12 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
 
   useEffect(() => {
     const sky = computeSky({ time, day, weather, lampsOn: true, exposure: 0 }, apartment.site);
-    sceneRefs.sky = skyTexture(sky, sceneRefs.sky ?? undefined);
+    // While the time is being dragged, a coarser sky keeps up; the full one follows as soon as it rests.
+    const now = performance.now();
+    const quick = sceneRefs.sky !== null && now - skyChanged.current < 250;
+    skyChanged.current = now;
+    sceneRefs.sky = skyTexture(sky, sceneRefs.sky ?? undefined, 512, quick);
+    const refine = quick ? setTimeout(() => { sceneRefs.sky = skyTexture(sky, sceneRefs.sky ?? undefined); invalidateLighting(true); }, 140) : undefined;
     scene.userData.sky = sky;
     const light = sun.current!;
     const box = apartmentBox(apartment);
@@ -82,7 +88,8 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
     camera.bottom = fitted.min.y; camera.top = fitted.max.y;
     camera.near = Math.max(0.1, -fitted.max.z - 25); camera.far = -fitted.min.z + 0.5;
     camera.updateProjectionMatrix();
-    invalidateLighting();
+    invalidateLighting(true);
+    return () => clearTimeout(refine);
   }, [apartment, scene, time, day, weather]);
 
   const lamps = useMemo(() => items.flatMap((item) => {
@@ -102,6 +109,7 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
   const spotCount = SPOTS + extra(lamps.filter((l) => l.spec.kind === 'spot').length, SPOTS);
   const assign = () => {
     const lit = lamps.filter((l) => l.light.on && lampsOn).sort((a, b) => Number(!!b.spec.shaded) - Number(!!a.spec.shaded) || b.light.lumens - a.light.lumens);
+    scene.userData.lamps = lit.map((l) => ({ x: l.position.x, z: l.position.z, light: new THREE.Vector3(...kelvinToRGB(l.light.temperature)).multiplyScalar(l.light.lumens / 1000) })) satisfies LampLight[];
     const chosenPoints = lit.filter((l) => l.spec.kind === 'point');
     const chosenSpots = lit.filter((l) => l.spec.kind === 'spot');
     points.current.forEach((light, i) => {
@@ -155,11 +163,11 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
       <ambientLight ref={fill} intensity={0} />
       <directionalLight ref={sun} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.015} shadow-radius={2.5} />
       {Array.from({ length: pointCount }, (_, i) => (
-        <pointLight key={`p${i}`} ref={(l) => { if (l) points.current[i] = l; }} castShadow={i < POINTS} intensity={0}
+        <pointLight key={`p${i}`} ref={(l) => { if (l) points.current[i] = l; }} castShadow={i < POINTS} intensity={0} shadow-autoUpdate={false}
           shadow-mapSize={[1024, 1024]} shadow-camera-near={0.03} shadow-camera-far={20} shadow-bias={-0.002} shadow-normalBias={0.02} shadow-radius={7} />
       ))}
       {Array.from({ length: spotCount }, (_, i) => (
-        <spotLight key={`s${i}`} ref={(l) => { if (l) spots.current[i] = l; }} castShadow={i < SPOTS} intensity={0} penumbra={0.7}
+        <spotLight key={`s${i}`} ref={(l) => { if (l) spots.current[i] = l; }} castShadow={i < SPOTS} intensity={0} penumbra={0.7} shadow-autoUpdate={false}
           shadow-mapSize={[1024, 1024]} shadow-camera-near={0.05} shadow-bias={-0.0008} shadow-normalBias={0.01} shadow-radius={7} />
       ))}
     </>

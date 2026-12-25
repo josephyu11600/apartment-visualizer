@@ -33,6 +33,15 @@ if (!pars.includes('worldNormal * vec3( 0.06, 0.0, 0.06 );')) {
 }
 
 /**
+ * Bounced light is baked, so between bakes it is scaled to the light of the moment (see lightEstimate.ts), one gain per grid.
+ * three copies vectors it finds in a uniform, so they are wrapped: every material then reads the same live values.
+ */
+export const probeGain = [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)];
+for (const shader of Object.values(THREE.ShaderLib) as Array<{ uniforms: Record<string, THREE.IUniform> }>) {
+  if ('probesSH' in shader.uniforms) shader.uniforms.probeGain = { value: probeGain.map((gain) => ({ toArray: (out: number[], at: number) => gain.toArray(out, at) })) };
+}
+
+/**
  * Two changes to three's lamp loops:
  * - Lamps beyond the shadow map budget must not shine through walls: they only light the probe volume they hang in.
  * - three evaluates the full surface response for every lamp on every pixel, even where no light arrives. With a dozen
@@ -42,6 +51,7 @@ const begin = THREE.ShaderChunk.lights_fragment_begin;
 if (!begin.includes('lampZone')) {
   THREE.ShaderChunk.lightprobes_pars_fragment += `
 #if NUM_LIGHT_PROBE_GRIDS > 0
+uniform vec3 probeGain[ 3 ];
 int lampZone( vec3 viewPos, vec3 worldNormal ) {
   vec3 p = ( ( vec4( viewPos, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
   int zone = - 1;
@@ -64,7 +74,9 @@ int lampZone( vec3 viewPos, vec3 worldNormal ) {
     return 'if ( directLight.color.g > 0.0 ) RE_Direct( directLight';
   });
   if (loop !== 4) throw new Error('three.js changed lights_fragment_begin; update src/scene/shaderPatches.ts');
-  THREE.ShaderChunk.lights_fragment_begin = patched.replace('IncidentLight directLight;', `IncidentLight directLight;
+  const lookup = 'irradiance += getLightProbeGridIrradiance(';
+  if (!patched.includes(lookup)) throw new Error('three.js changed lights_fragment_begin; update src/scene/shaderPatches.ts');
+  THREE.ShaderChunk.lights_fragment_begin = patched.replace(lookup, 'irradiance += probeGain[ i ] * getLightProbeGridIrradiance(').replace('IncidentLight directLight;', `IncidentLight directLight;
 #if NUM_LIGHT_PROBE_GRIDS > 0
   int surfaceZone = lampZone( geometryPosition, transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ) );
 #endif`);

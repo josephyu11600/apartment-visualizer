@@ -5,6 +5,9 @@
 import { Check, X } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { getAsset } from '../catalog';
+import { Vector3 } from 'three';
+import { polygonArea } from '../apartment/geometry';
+import { sceneRefs } from '../scene/refs';
 import { useStore } from '../store';
 
 /** The piece rides this far above the finger so the thumb doesn't hide it. */
@@ -19,6 +22,33 @@ function send(type: 'dragover' | 'drop', x: number, y: number) {
   canvas.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer }));
 }
 
+/** Where to start looking: seen from outside, the middle of the biggest room; indoors, straight ahead. */
+function startSpot(): [number, number] {
+  const middle: [number, number] = [innerWidth / 2, innerHeight * 0.5];
+  const rooms = useStore.getState().apartment?.rooms.filter((r) => !r.outdoor) ?? [];
+  if (sceneRefs.inside || !sceneRefs.camera || !rooms.length) return middle;
+  const biggest = rooms.reduce((a, b) => (polygonArea(b.polygon) > polygonArea(a.polygon) ? b : a));
+  const xs = biggest.polygon.map((p) => p[0]), zs = biggest.polygon.map((p) => p[1]);
+  const p = new Vector3((Math.min(...xs) + Math.max(...xs)) / 2, 0, (Math.min(...zs) + Math.max(...zs)) / 2).project(sceneRefs.camera);
+  // Zoomed in on another part of the home, stay there.
+  return Math.abs(p.x) < 0.8 && Math.abs(p.y) < 0.6 ? [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight] : middle;
+}
+
+/** The free spot nearest to there, so a new piece doesn't start out inside another. */
+function openSpot(): [number, number] {
+  const [x, y] = startSpot();
+  const reach = Math.min(innerWidth * 0.42, innerHeight * 0.32);
+  for (let ring = 0; ring <= 6; ring++) {
+    const spokes = ring ? 12 : 1;
+    for (let i = 0; i < spokes; i++) {
+      const a = (i / spokes) * 2 * Math.PI + Math.PI / 2;
+      const spot: [number, number] = [x + Math.cos(a) * reach * (ring / 6), y + Math.sin(a) * reach * (ring / 6)];
+      if (sceneRefs.tryPlace?.(...spot)) return spot;
+    }
+  }
+  return [x, y];
+}
+
 export function TouchPlace() {
   const assetId = useStore((s) => s.draggingAssetId);
   const imported = useStore((s) => s.imported);
@@ -31,7 +61,7 @@ export function TouchPlace() {
   useEffect(() => {
     if (!assetId) return;
     setMoved(false);
-    at.current = [innerWidth / 2, innerHeight * 0.55];
+    at.current = openSpot();
     send('dragover', ...at.current);
   }, [assetId]);
 

@@ -267,8 +267,9 @@ kbd { font: inherit; font-size: 11px; color: var(--text-2); background: var(--fi
 .place-bar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .place-bar span { font-size: 11px; line-height: 1.3; color: var(--text-2); }
 .place-bar .btn { height: 44px; flex: none; padding: 0 12px; }
-.joystick { position: absolute; z-index: 4; left: calc(16px + var(--sal)); bottom: calc(142px + var(--sab)); width: 112px; height: 112px; border-radius: 50%; touch-action: none; display: grid; place-items: center; --material: rgba(27, 26, 25, 0.5); }
-.joystick span { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); pointer-events: none; }
+.joystick { position: absolute; z-index: 4; left: calc(16px + var(--sal)); bottom: calc(142px + var(--sab)); width: 112px; height: 112px; border-radius: 50%; touch-action: none; display: grid; place-items: center; --material: rgba(27, 26, 25, 0.28); }
+.joystick span { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.72); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); pointer-events: none; transition: background-color var(--fast); }
+.joystick.held span { background: var(--accent); }
 .walk-hint { position: absolute; z-index: 4; left: calc(144px + var(--sal)); bottom: calc(174px + var(--sab)); max-width: calc(100% - 156px - var(--sal)); padding: 8px 14px; border-radius: 16px; pointer-events: none; }
 .app.interacting > :is(.dock, .history) { opacity: 0.25; pointer-events: none; }
 
@@ -314,6 +315,7 @@ kbd { font: inherit; font-size: 11px; color: var(--text-2); background: var(--fi
   .card.import svg.lucide { width: 26px; height: 26px; }
 
   .more header, .inspector.sheet header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 2px 16px; }
+  .more.bottom-sheet { max-height: min(400px, 75%); }
   .sheet-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 0 16px 12px; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 15px; }
   .more h3 { margin: 6px 0; }
@@ -353,7 +355,8 @@ kbd { font: inherit; font-size: 11px; color: var(--text-2); background: var(--fi
   .app:has(.itembar) > .daylight { display: none; }
   .itembar { left: calc(var(--gap) + var(--sal)); right: auto; margin: 0; width: 380px; bottom: calc(var(--gap) + var(--sab)); }
   .app:has(.place-bar) > .dock { display: none; }
-  .bottom-sheet, .inspector.sheet, .flyout.bottom-sheet { left: auto; right: 0; top: 0; bottom: var(--kb, 0px); margin: 0; width: calc(320px + var(--sar)); height: auto; min-height: 0; max-height: none; border-radius: 20px 0 0 20px; padding-top: var(--sat); padding-right: var(--sar); }
+  .bottom-sheet, .inspector.sheet, .flyout.bottom-sheet { left: auto; right: 0; top: 0; bottom: var(--kb, 0px); margin: 0; width: calc(320px + var(--sar)); height: auto; min-height: 0; max-height: none; border-radius: 20px 0 0 20px; padding-top: max(8px, var(--sat)); padding-right: var(--sar); }
+  .more.bottom-sheet { max-height: none; }
   .joystick { bottom: calc(76px + var(--sab)); }
   .walk-hint { bottom: calc(96px + var(--sab)); }
   .quick { margin-bottom: 0; }

@@ -56,7 +56,7 @@ export function Joystick() {
     <>
       {hint && <p className="walk-hint glass" role="status">Drag to look, tap the floor to move</p>}
       <div
-        className="joystick glass"
+        className={knob[0] || knob[1] ? 'joystick glass held' : 'joystick glass'}
         role="application"
         aria-label="Walking joystick"
         onPointerDown={(e) => {

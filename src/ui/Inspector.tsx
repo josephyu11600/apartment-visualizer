@@ -59,7 +59,7 @@ function ItemBar({ item, asset, onExpand }: { item: PlacedItem; asset: Asset; on
       <h2 title={asset.name}>{asset.name}</h2>
       <button className="ib" aria-label="Rotate 15° back" disabled={locked} onClick={() => turn(-15)}><RotateCcw /><span className="cap">Left</span></button>
       <button className="ib" aria-label="Rotate 15°" disabled={locked} onClick={() => turn(15)}><RotateCw /><span className="cap">Right</span></button>
-      <button className="ib" aria-label="Lock" aria-pressed={locked} onClick={() => updateItem(item.id, { locked: !locked })}>
+      <button className="ib" aria-label={locked ? 'Unpin' : 'Pin in place'} aria-pressed={locked} onClick={() => updateItem(item.id, { locked: !locked })}>
         {locked ? <Lock /> : <LockOpen />}<span className="cap">{locked ? 'Unpin' : 'Pin'}</span>
       </button>
       <button className="ib" aria-label="Duplicate" onClick={() => duplicateItem(item.id)}><Copy /><span className="cap">Copy</span></button>
@@ -144,8 +144,8 @@ function ItemPanel({ item, asset, onCollapse }: { item: PlacedItem; asset: Asset
         </button>
       </header>
       <div className="item-actions" role="group" aria-label="Item actions">
-        <Tip label={locked ? 'Unlock' : 'Lock in place'}>
-          <button className="ib" aria-label="Lock" aria-pressed={locked} onClick={() => patch({ locked: !locked })}>
+        <Tip label={locked ? 'Unpin' : 'Pin in place'}>
+          <button className="ib" aria-label={locked ? 'Unpin' : 'Pin in place'} aria-pressed={locked} onClick={() => patch({ locked: !locked })}>
             {locked ? <Lock /> : <LockOpen />}<span className="cap">{locked ? 'Unpin' : 'Pin'}</span>
           </button>
         </Tip>

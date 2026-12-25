@@ -21,7 +21,7 @@ export function Dock() {
           <span role="status">{percent < 100 ? `Rendering ${percent}%` : 'Photo ready'}</span>
           <progress max={100} value={percent} aria-label="Photo quality" />
         </div>
-        <button className="go" onClick={() => dispatchEvent(new CustomEvent('viewport:save-image'))}><Download /><span>Save</span></button>
+        <button className="go" disabled={!s.photo.clean} onClick={() => dispatchEvent(new CustomEvent('viewport:save-image'))}><Download /><span>Save</span></button>
       </div>
     );
   }

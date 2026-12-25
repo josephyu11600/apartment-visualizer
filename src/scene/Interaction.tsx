@@ -200,6 +200,24 @@ export default function Interaction() {
       return res;
     };
 
+    sceneRefs.tryPlace = (x, y) => {
+      if (!previewAt({ x, y, alt: false, shift: false })?.valid) return false;
+      // It must also be in plain view, not tucked behind a wall: look at its middle and the corners of its upper half.
+      const { item, asset } = ghost.current!;
+      const [w, h, d] = item.dims;
+      const eye = camera.getWorldPosition(new THREE.Vector3());
+      const low = asset.mount === 'wall' ? -h / 2 : 0;
+      const points = [[0, 0.5, 0], [-0.45, 0.9, -0.45], [0.45, 0.9, -0.45], [-0.45, 0.9, 0.45], [0.45, 0.9, 0.45]] as const;
+      const seen = points.filter(([px, py, pz]) => {
+        const to = new THREE.Vector3(px * w, low + py * h, pz * d).applyAxisAngle(THREE.Object3D.DEFAULT_UP, item.rotation).add(new THREE.Vector3(...item.position)).sub(eye);
+        const distance = to.length();
+        raycaster.set(eye, to.normalize());
+        const hit = cast();
+        return !hit || hit.point.distanceTo(eye) > distance - 0.03;
+      });
+      return seen.length === points.length;
+    };
+
     const clearPreview = () => {
       ghost.current = null;
       setPreview(null);

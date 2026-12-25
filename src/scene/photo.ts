@@ -8,7 +8,7 @@ import { outdoorCopy } from './outdoorView';
 import { sceneRefs } from './refs';
 import type { SkyState } from './sun';
 
-export interface PhotoStatus { message?: string; error?: string; visible?: boolean }
+export interface PhotoStatus { message?: string; error?: string }
 
 const cutPhoto = new THREE.MeshStandardMaterial({ color: '#a9a6a0', roughness: 1 });
 const paneMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, ior: 1.5, thickness: 0 });
@@ -105,7 +105,7 @@ export function buildPhotoScene() {
   return scene;
 }
 
-export async function startPhoto(canvas: HTMLCanvasElement, report: (s: PhotoStatus) => void, signal: AbortSignal) {
+export async function startPhoto(canvas: HTMLCanvasElement, report: (s: PhotoStatus) => void, onClean: () => void, signal: AbortSignal) {
   if (!('gpu' in navigator)) throw new Error('This browser has no WebGPU. Use a current version of Chrome, Edge or Safari.');
   report({ message: 'Loading the photo renderer…' });
   const [{ WebGPURenderer }, { WebGPUPathTracer, OIDNDenoiser }, { initUNetFromURL }, weights] = await Promise.all([
@@ -124,10 +124,18 @@ export async function startPhoto(canvas: HTMLCanvasElement, report: (s: PhotoSta
   const setSamples = (samples: number) => setPhoto({ samples: Math.min(target, Math.round(samples)) });
   setPhoto({ samples: 0, clean: 0 });
   // The denoiser runs whenever rendering pauses: give a clean preview early, then keep refining it.
-  const stages = [...[40, 160].filter((n) => n < target * 0.7), target];
+  const stages = [...[16, 64, 200].filter((n) => n < target * 0.7), target];
 
   const renderer = new WebGPURenderer({ canvas, antialias: false, trackTimestamp: true });
-  signal.addEventListener('abort', () => { renderer.setAnimationLoop(null); renderer.dispose(); });
+  // Reads and denoising already under way must finish before the GPU device goes, or they fail loudly.
+  let denoising = false;
+  let clean = 0;
+  signal.addEventListener('abort', () => {
+    void renderer.setAnimationLoop(null);
+    const deadline = performance.now() + 10_000;
+    const finish = () => { if (denoising && performance.now() < deadline) setTimeout(finish, 200); else renderer.dispose(); };
+    setTimeout(finish, 600);
+  });
   await renderer.init();
   if (signal.aborted) return;
   const resize = () => {
@@ -149,17 +157,17 @@ export async function startPhoto(canvas: HTMLCanvasElement, report: (s: PhotoSta
   tracer.addEventListener('progress', (event: { stage: string; samples?: { avg: number } }) => {
     if (event.stage === 'building') report({ message: 'Building the scene…' });
     else if (event.stage === 'compiling') report({ message: 'Compiling the renderer. The first time can take a while…' });
-    else if (event.stage === 'rendering') { report({ visible: true }); if (event.samples) setSamples(event.samples.avg); }
-    else if (event.stage === 'denoising') report({ visible: true, message: 'Cleaning up noise…' });
+    else if (event.stage === 'rendering') { report({}); if (event.samples) setSamples(event.samples.avg); }
+    else if (event.stage === 'denoising') { denoising = true; if (!clean) report({ message: 'Cleaning up noise…' }); }
   });
-  let clean = 0;
   tracer.addEventListener('complete', () => {
+    denoising = false;
     if (signal.aborted) return;
     setPhoto({ samples: tracer.maxSamples, clean: ++clean });
-    report({ visible: true });
+    report({});
+    onClean();
     const next = stages[clean];
-    // Hold the clean image for a moment before the noisier refinement takes over.
-    if (next) setTimeout(() => { if (!signal.aborted) tracer.maxSamples = next; }, 1500);
+    if (next) setTimeout(() => { if (!signal.aborted) tracer.maxSamples = next; }, 100);
   });
 
   report({ message: 'Building the scene…' });

@@ -3,6 +3,8 @@ import { LightProbeGridWebGL } from 'three/addons/lighting/LightProbeGridWebGL.j
 import type { Apartment, Room } from '../apartment/schema';
 import type { SkyState } from './sun';
 import { setOutdoorScale } from './outdoorView';
+import { apertures, daylightThrough, LAMP_BOUNCE, LightEstimate, luminance, type Aperture, type ZoneLight } from './lightEstimate';
+import { probeGain } from './shaderPatches';
 import { sceneRefs, lightingVersion } from './refs';
 
 /** WebGL guarantees only 16 texture units per shader, and every grid and shadow map takes one. */
@@ -12,9 +14,30 @@ const PASSES = 3;
 const BLACK = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1);
 BLACK.needsUpdate = true;
 const PROBES_PER_FRAME = 5;
+/** Baking waits until the light has stopped changing for this long; until then its effect is estimated. */
+const QUIET_MS = 200;
+
+export interface LampLight { x: number; z: number; light: THREE.Vector3 }
 
 /** What a camera standing in a zone needs. Measured once per lighting change, never because the camera moved. */
-interface Zone { box: Box; environment: THREE.WebGLRenderTarget | null; exposure: number; balance: THREE.Vector3 }
+interface Zone {
+  box: Box;
+  environment: THREE.WebGLRenderTarget | null;
+  windows: Aperture[];
+  estimate: LightEstimate;
+  now: ZoneLight;
+  /** The light its bounce was baked with, and the light it was metered with. */
+  baked: ZoneLight;
+  metered: ZoneLight;
+  average: number;
+  hue: THREE.Vector3;
+  exposure: number;
+  balance: THREE.Vector3;
+}
+
+const dark = (): ZoneLight => ({ day: new THREE.Vector3(), lamps: new THREE.Vector3() });
+const copyLight = (to: ZoneLight, from: ZoneLight) => { to.day.copy(from.day); to.lamps.copy(from.lamps); };
+const ratio = new THREE.Vector3();
 
 interface RoomGrid { front: LightProbeGridWebGL; back: LightProbeGridWebGL; probes: number }
 
@@ -88,10 +111,13 @@ export class LightingController {
   private pmrem: THREE.PMREMGenerator;
   private zones: Zone[] = [];
   private captureQueue: number[] = [];
-  private captured = { version: -1, baked: -1, time: 0 };
+  private captured = { baked: -1 };
   private current = { zone: 0, candidate: 0, since: 0 };
   private changedAt = 0;
   private shadowVersion = -1;
+  private lampShadowVersion = -1;
+  private versionAt = 0;
+  private reflections = 1;
   private metering = false;
   private sinceMetered = 0;
   private disposed = false;
@@ -106,7 +132,12 @@ export class LightingController {
     this.pmrem = new THREE.PMREMGenerator(renderer);
     const height = Math.max(...apartment.rooms.filter((r) => !r.outdoor).map((r) => r.ceilingHeight ?? apartment.defaults.ceilingHeight));
     const zones = lightingZones(apartment);
-    this.zones = zones.map((box) => ({ box, environment: null, exposure: 1, balance: new THREE.Vector3(1, 1, 1) }));
+    this.zones = zones.map((box) => ({
+      box, environment: null, windows: [], estimate: new LightEstimate(false), now: dark(), baked: dark(), metered: dark(),
+      average: 0.05, hue: new THREE.Vector3(1, 1, 1), exposure: 1, balance: new THREE.Vector3(1, 1, 1),
+    }));
+    for (const window of apertures(apartment)) this.zones[this.zoneAt({ x: window.x - window.nx * 0.4, z: window.z - window.nz * 0.4 })]!.windows.push(window);
+    for (const zone of this.zones) zone.estimate = new LightEstimate(zone.windows.length > 0, this.standsOpen(zone, apartment));
     zones.slice(0, MAX_GRIDS).forEach((zone, i) => {
       const box = insetToFaces(zone, apartment);
       const w = box.x1 - box.x0, d = box.z1 - box.z0;
@@ -152,9 +183,13 @@ export class LightingController {
     scene.environmentIntensity = options.environment;
     // The effect composer turns this off globally; without it a capture keeps the previous one's depth.
     const autoClear = this.renderer.autoClear;
+    // Bakes and captures want the light as baked, not as currently estimated.
+    const gains = probeGain.map((g) => g.clone());
+    for (const g of probeGain) g.set(1, 1, 1);
     this.renderer.autoClear = true;
     try { fn(); } finally {
       restore.forEach((r) => r());
+      gains.forEach((g, i) => probeGain[i]!.copy(g));
       this.renderer.autoClear = autoClear;
       scene.background = background;
       setOutdoorScale(scene, outdoors);
@@ -163,7 +198,19 @@ export class LightingController {
     }
   }
 
-  private zoneAt(point: THREE.Vector3) {
+  /** Whether light walks in from another zone, through a doorway without a closed door. */
+  private standsOpen(zone: Zone, apartment: Apartment) {
+    return apartment.walls.some((wall) => wall.openings.some((o) => {
+      const open = o.type === 'opening' || (o.type === 'door' && (o.style === 'sliding' ? o.slideOpen > 0.2 : o.openAngle > 20));
+      if (!open) return false;
+      const dx = wall.end[0] - wall.start[0], dz = wall.end[1] - wall.start[1], length = Math.hypot(dx, dz) || 1;
+      const t = (o.offset + o.width / 2) / length, x = wall.start[0] + dx * t, z = wall.start[1] + dz * t;
+      const sides = [0.4, -0.4].map((s) => this.zones[this.zoneAt({ x: x - (dz / length) * s, z: z + (dx / length) * s })]);
+      return sides[0] !== sides[1] && sides.includes(zone);
+    }));
+  }
+
+  private zoneAt(point: { x: number; z: number }) {
     // Smaller zones come last and win where bounding boxes overlap.
     for (let i = this.zones.length - 1; i > 0; i--) {
       const { box } = this.zones[i]!;
@@ -206,20 +253,44 @@ export class LightingController {
         }
       }
       const average = 2 ** (sum / weight);
-      // Partial adaptation: evenings should still read as darker than noon.
-      const sky = this.scene.userData.sky as SkyState | undefined;
-      const outdoors = sky ? sky.lightIntensity * Math.max(0, sky.lightDirection.y) + sky.skyIlluminance : 60;
-      // Lamp-lit evenings are metered a little brighter than daylight, which is mostly window.
-      const target = THREE.MathUtils.lerp(0.18, 0.27, sky?.night ?? 0) / Math.max(average, 1e-5);
+      copyLight(zone.metered, zone.baked);
+      zone.average = Math.max(average, 1e-6);
+      zone.estimate.learn(zone.metered, average);
       this.sinceMetered = 0;
       if (zone === this.zones[0]) this.changedAt = performance.now();
-      zone.exposure = 0.25 * 2 ** adaptation(Math.log2(target / 0.25), Math.log2(60 / Math.max(outdoors, 1e-6)));
-      // Photographers leave some warmth in lamp light, so correct only part of the cast.
-      const mean = colour.map((c) => c / weight);
-      const gain = mean.map((c) => THREE.MathUtils.clamp(1 / Math.max(c, 0.05), 0.4, 4) ** 0.55) as [number, number, number];
-      const level = 0.2126 * gain[0] * mean[0]! + 0.7152 * gain[1] * mean[1]! + 0.0722 * gain[2] * mean[2]!;
-      zone.balance.set(...gain).divideScalar(level);
+      zone.hue.set(colour[0]! / weight, colour[1]! / weight, colour[2]! / weight);
     } finally { this.metering = false; }
+  }
+
+  /** Exposure and white balance for the light of this moment. */
+  private expose(zone: Zone) {
+    zone.estimate.ratio(zone.now, zone.metered, ratio);
+    // The room's measured colour, relit.
+    ratio.multiply(zone.hue);
+    const tint = luminance(ratio);
+    const average = zone.average * zone.estimate.change(zone.now, zone.metered);
+    // Partial adaptation: evenings should still read as darker than noon.
+    const sky = this.scene.userData.sky as SkyState | undefined;
+    const outdoors = sky ? sky.lightIntensity * Math.max(0, sky.lightDirection.y) + sky.skyIlluminance : 60;
+    // Lamp-lit evenings are metered a little brighter than daylight, which is mostly window.
+    const target = THREE.MathUtils.lerp(0.18, 0.27, sky?.night ?? 0) / Math.max(average, 1e-5);
+    zone.exposure = 0.25 * 2 ** adaptation(Math.log2(target / 0.25), Math.log2(60 / Math.max(outdoors, 1e-6)));
+    // Photographers leave some warmth in lamp light, so correct only part of the cast.
+    const mean = ratio.toArray().map((c) => c / tint);
+    const gain = mean.map((c) => THREE.MathUtils.clamp(1 / Math.max(c, 0.05), 0.4, 4) ** 0.55) as [number, number, number];
+    const level = 0.2126 * gain[0] * mean[0]! + 0.7152 * gain[1] * mean[1]! + 0.0722 * gain[2] * mean[2]!;
+    zone.balance.set(...gain).divideScalar(level);
+  }
+
+  /** Works out what each zone receives now, from the sky and lamps alone. */
+  private sumLight() {
+    const sky = this.scene.userData.sky as SkyState | undefined;
+    for (const zone of this.zones) {
+      // Windowless rooms borrow what the main one gets.
+      if (sky) daylightThrough(zone.windows.length ? zone.windows : this.zones[0]!.windows, sky, zone.now.day);
+      zone.now.lamps.set(0, 0, 0);
+    }
+    for (const lamp of (this.scene.userData.lamps as LampLight[] | undefined) ?? []) this.zones[this.zoneAt(lamp)]!.now.lamps.add(lamp.light);
   }
 
   update(delta: number, viewer: THREE.Vector3 | null, options: { busy: boolean; compensation: number }) {
@@ -229,7 +300,14 @@ export class LightingController {
 
     if (this.shadowVersion !== version) {
       this.shadowVersion = version;
-      this.changedAt = now;
+      this.changedAt = this.versionAt = now;
+      this.sumLight();
+      if (this.everBaked) this.job = null;
+      // The sun moving does not change what the lamps light up.
+      if (this.lampShadowVersion !== lightingVersion.indoors) {
+        this.lampShadowVersion = lightingVersion.indoors;
+        this.scene.traverse((o) => { const light = o as THREE.PointLight; if (light.isLight && light.castShadow) light.shadow.needsUpdate = true; });
+      }
       const target = renderer.getRenderTarget();
       this.withWholeScene(() => {
         renderer.shadowMap.needsUpdate = true;
@@ -239,21 +317,18 @@ export class LightingController {
       renderer.setRenderTarget(target);
     }
 
-    if (!options.busy) {
+    const quiet = now - this.versionAt > QUIET_MS;
+    if (!options.busy && (quiet || !this.everBaked)) {
       if (!this.job && this.bakedVersion !== version) this.job = { version, grid: 0, pass: 0, probe: 0 };
       if (this.job) this.bakeStep(this.everBaked ? PROBES_PER_FRAME : PROBES_PER_FRAME * 4);
     }
 
     if (this.everBaked && !this.metering) {
       if (this.captured.baked !== this.bakedVersion) {
-        this.captured = { version, baked: this.bakedVersion, time: now };
+        this.captured = { baked: this.bakedVersion };
         this.captureQueue = this.zones.map((_, i) => i);
-      } else if (this.captured.version !== version && now - this.captured.time > 150 && !this.captureQueue.length) {
-        // The light is changing right now (time slider): keep the main zone's exposure following it.
-        this.captured = { ...this.captured, version, time: now };
-        this.captureQueue = [0];
       }
-      if (this.captureQueue.length && !options.busy) this.capture(this.captureQueue.shift()!);
+      if (this.captureQueue.length && !options.busy && quiet) this.capture(this.captureQueue.shift()!);
     }
 
     // Only settle into another zone after staying in it, so brushing past a doorway changes nothing.
@@ -263,16 +338,23 @@ export class LightingController {
     const environment = this.zones[current.zone]!.environment?.texture ?? null;
     if (environment && this.scene.environment !== environment) {
       // Reflections fade out, swap, and fade in.
-      this.scene.environmentIntensity = Math.max(0, this.scene.environmentIntensity - delta * 6);
-      if (this.scene.environmentIntensity === 0 || !this.scene.environment) this.scene.environment = environment;
-    } else this.scene.environmentIntensity = Math.min(1, this.scene.environmentIntensity + delta * 6);
+      this.reflections = Math.max(0, this.reflections - delta * 6);
+      if (this.reflections === 0 || !this.scene.environment) this.scene.environment = environment;
+    } else this.reflections = Math.min(1, this.reflections + delta * 6);
+
+    if (this.everBaked) this.zones.forEach((z, i) => {
+      if (probeGain[i]) z.estimate.ratio(z.now, z.baked, probeGain[i]!, LAMP_BOUNCE);
+      this.expose(z);
+    });
+    const lit = this.zones[current.zone]!;
+    this.scene.environmentIntensity = this.reflections * lit.estimate.change(lit.now, lit.metered, LAMP_BOUNCE);
 
     this.sinceMetered += delta;
     // One exposure for the whole apartment. Windowless rooms may brighten a little, gently, like eyes adjusting.
     const main = this.zones[0]!, here = this.zones[current.zone]!;
     const local = THREE.MathUtils.clamp(Math.log2(here.exposure / main.exposure), -0.5, 2);
     const goal = Math.log2(main.exposure) + local + options.compensation;
-    const rate = now - this.changedAt < 1500 || !this.everBaked ? 6 : 1.1;
+    const rate = !quiet ? 14 : now - this.changedAt < 1500 || !this.everBaked ? 6 : 1.1;
     const blend = 1 - Math.exp(-delta * rate);
     // Adapt in stops so brightening and darkening feel equally fast.
     sceneRefs.exposure = 2 ** THREE.MathUtils.lerp(Math.log2(sceneRefs.exposure), goal, blend);
@@ -316,6 +398,7 @@ export class LightingController {
       g.back.visible = false;
     }
     this.bakedVersion = job.version;
+    for (const zone of this.zones) copyLight(zone.baked, zone.now);
     this.everBaked = true;
     this.job = null;
   }
