@@ -3,6 +3,7 @@ import { LightProbeGridWebGL } from 'three/addons/lighting/LightProbeGridWebGL.j
 import type { Apartment, Room } from '../apartment/schema';
 import type { SkyState } from './sun';
 import { setOutdoorScale } from './outdoorView';
+import { BakeProxies } from './bakeProxy';
 import { apertures, daylightThrough, LAMP_BOUNCE, LightEstimate, luminance, type Aperture, type ZoneLight } from './lightEstimate';
 import { probeGain } from './shaderPatches';
 import { sceneRefs, lightingVersion } from './refs';
@@ -13,7 +14,8 @@ const PROBE_SPACING = 0.85;
 const PASSES = 3;
 const BLACK = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1);
 BLACK.needsUpdate = true;
-const PROBES_PER_FRAME = 5;
+/** Milliseconds of each frame that go to baking: a little while the room is on screen, most of it before the first picture. */
+const BAKE_MS = 5, FIRST_BAKE_MS = 20;
 /** Baking waits until the light has stopped changing for this long; until then its effect is estimated. */
 const QUIET_MS = 200;
 
@@ -121,15 +123,32 @@ export class LightingController {
   private metering = false;
   private sinceMetered = 0;
   private disposed = false;
+  private shown = false;
+  private proxies = new BakeProxies();
+  /** The view from the windows, drawn once per bake instead of once per probe. */
+  private view = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false });
+  private viewCamera = new THREE.CubeCamera(1, 2000, this.view);
+  /** Sees nothing, for when only the shadow maps should be drawn. */
+  private nowhere = new THREE.PerspectiveCamera(1, 1, 0.1, 1);
   private probeTarget = new THREE.WebGLRenderTarget(1, 1);
 
+  private blank: THREE.WebGLRenderTarget;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, apartment: Apartment) {
     this.renderer = renderer;
+    this.nowhere.position.set(0, -10_000, 0);
+    this.nowhere.updateMatrixWorld();
     this.scene = scene;
     this.pmrem = new THREE.PMREMGenerator(renderer);
+    scene.add(this.proxies.group);
+    // Having a reflection map at all is compiled into every shader, so start with a black one.
+    this.blank = this.pmrem.fromScene(new THREE.Scene());
+    scene.environment = this.blank.texture;
+    scene.environmentIntensity = 0;
+    const centre = apartment.walls.reduce((sum, w) => sum.add(new THREE.Vector3(w.start[0], 0, w.start[1])), new THREE.Vector3()).divideScalar(apartment.walls.length || 1);
+    this.viewCamera.position.copy(centre).setY(1.5);
     const height = Math.max(...apartment.rooms.filter((r) => !r.outdoor).map((r) => r.ceilingHeight ?? apartment.defaults.ceilingHeight));
     const zones = lightingZones(apartment);
     this.zones = zones.map((box) => ({
@@ -219,6 +238,17 @@ export class LightingController {
     return 0;
   }
 
+  /** Everything outside the building, as seen from its middle. From up here a few metres make no difference. */
+  private captureView() {
+    this.withWholeScene(() => {
+      const hidden = this.scene.children.filter((o) => o.visible && o !== sceneRefs.exterior && !(o as THREE.Light).isLight);
+      for (const o of hidden) o.visible = false;
+      try { this.viewCamera.update(this.renderer, this.scene); } finally {
+        for (const o of hidden) o.visible = true;
+      }
+    }, { emitters: false, environment: 0 });
+  }
+
   private capture(index: number) {
     const zone = this.zones[index]!, { box } = zone;
     this.cubeCamera.position.set((box.x0 + box.x1) / 2, 1.35, (box.z0 + box.z1) / 2);
@@ -294,6 +324,7 @@ export class LightingController {
   }
 
   update(delta: number, viewer: THREE.Vector3 | null, options: { busy: boolean; compensation: number }) {
+    if (sceneRefs.building > 0 && !this.everBaked) return;
     const { renderer } = this;
     const now = performance.now();
     const version = lightingVersion.value;
@@ -304,23 +335,28 @@ export class LightingController {
       this.sumLight();
       if (this.everBaked) this.job = null;
       // The sun moving does not change what the lamps light up.
-      if (this.lampShadowVersion !== lightingVersion.indoors) {
-        this.lampShadowVersion = lightingVersion.indoors;
-        this.scene.traverse((o) => { const light = o as THREE.PointLight; if (light.isLight && light.castShadow) light.shadow.needsUpdate = true; });
-      }
+      const indoors = this.lampShadowVersion !== lightingVersion.indoors;
+      this.lampShadowVersion = lightingVersion.indoors;
+      this.scene.traverse((o) => {
+        const light = o as THREE.PointLight;
+        if (light.isLight && light.castShadow && (indoors || (o as unknown as THREE.DirectionalLight).isDirectionalLight)) light.shadow.needsUpdate = true;
+      });
       const target = renderer.getRenderTarget();
       this.withWholeScene(() => {
         renderer.shadowMap.needsUpdate = true;
         renderer.setRenderTarget(this.probeTarget);
-        renderer.render(this.scene, this.cubeCamera.children[0] as THREE.PerspectiveCamera);
+        renderer.render(this.scene, this.nowhere);
       }, { emitters: false, environment: 0 });
       renderer.setRenderTarget(target);
     }
 
     const quiet = now - this.versionAt > QUIET_MS;
     if (!options.busy && (quiet || !this.everBaked)) {
-      if (!this.job && this.bakedVersion !== version) this.job = { version, grid: 0, pass: 0, probe: 0 };
-      if (this.job) this.bakeStep(this.everBaked ? PROBES_PER_FRAME : PROBES_PER_FRAME * 4);
+      if (!this.job && this.bakedVersion !== version) {
+        this.job = { version, grid: 0, pass: 0, probe: 0 };
+        this.proxies.refresh();
+        this.captureView();
+      } else if (this.job) this.bakeStep(this.everBaked ? BAKE_MS : FIRST_BAKE_MS);
     }
 
     if (this.everBaked && !this.metering) {
@@ -339,7 +375,7 @@ export class LightingController {
     if (environment && this.scene.environment !== environment) {
       // Reflections fade out, swap, and fade in.
       this.reflections = Math.max(0, this.reflections - delta * 6);
-      if (this.reflections === 0 || !this.scene.environment) this.scene.environment = environment;
+      if (this.reflections === 0 || this.scene.environment === this.blank.texture) this.scene.environment = environment;
     } else this.reflections = Math.min(1, this.reflections + delta * 6);
 
     if (this.everBaked) this.zones.forEach((z, i) => {
@@ -355,7 +391,9 @@ export class LightingController {
     const local = THREE.MathUtils.clamp(Math.log2(here.exposure / main.exposure), -0.5, 2);
     const goal = Math.log2(main.exposure) + local + options.compensation;
     const rate = !quiet ? 14 : now - this.changedAt < 1500 || !this.everBaked ? 6 : 1.1;
-    const blend = 1 - Math.exp(-delta * rate);
+    // The first picture appears at the right brightness instead of drifting there in view.
+    const blend = this.ready ? (this.shown ? 1 - Math.exp(-delta * rate) : 1) : 0;
+    this.shown ||= this.ready;
     // Adapt in stops so brightening and darkening feel equally fast.
     sceneRefs.exposure = 2 ** THREE.MathUtils.lerp(Math.log2(sceneRefs.exposure), goal, blend);
     sceneRefs.whiteBalance.lerp(here.balance, blend);
@@ -366,12 +404,15 @@ export class LightingController {
    * All zones advance one bounce at a time and are swapped in together. Baking them one after another would let light
    * from a neighbour's previous state (yesterday's noon, say) into this one.
    */
-  private bakeStep(budget: number) {
-    const job = this.job!;
-    this.withWholeScene(() => {
-      while (budget > 0 && job.pass < PASSES) {
+  private bakeStep(milliseconds: number) {
+    const job = this.job!, until = performance.now() + milliseconds;
+    this.withWholeScene(() => this.proxies.swap(() => {
+      if (sceneRefs.exterior) sceneRefs.exterior.visible = false;
+      this.scene.background = this.view.texture;
+      this.scene.backgroundIntensity = 1;
+      do {
         const entry = this.grids[job.grid]!;
-        const count = Math.min(budget, entry.probes - job.probe);
+        const count = Math.min(4, entry.probes - job.probe);
         // One of each pair stays visible: the visible count is compiled into the shaders.
         const stale = job.pass === 0 ? this.grids.slice(job.grid + 1).map((g) => [g.back, g.back.texture] as const) : [];
         for (const g of this.grids) { g.front.visible = false; g.back.visible = true; }
@@ -382,15 +423,14 @@ export class LightingController {
           for (const [grid, texture] of stale) grid.texture = texture;
           for (const g of this.grids) { g.front.visible = true; g.back.visible = false; }
         }
-        budget -= count;
         job.probe += count;
         if (job.probe < entry.probes) continue;
         job.probe = 0;
         if (++job.grid < this.grids.length) continue;
         job.grid = 0;
         job.pass++;
-      }
-    }, { emitters: false, environment: 0 });
+      } while (job.pass < PASSES && performance.now() < until);
+    }), { emitters: false, environment: 0 });
     if (job.pass < PASSES) return;
     for (const g of this.grids) {
       [g.front, g.back] = [g.back, g.front];
@@ -412,11 +452,23 @@ export class LightingController {
       && this.captured.baked === this.bakedVersion && this.sinceMetered > 1.2;
   }
 
+  /** How far the first bake has come, 0 to 1. */
+  get progress() {
+    if (this.everBaked) return 1;
+    if (!this.job) return 0;
+    const total = this.grids.reduce((sum, g) => sum + g.probes, 0);
+    const done = this.grids.slice(0, this.job.grid).reduce((sum, g) => sum + g.probes, 0) + this.job.probe;
+    return (this.job.pass + done / total) / PASSES;
+  }
+
   dispose() {
     this.disposed = true;
     for (const { front, back } of this.grids) { this.scene.remove(front, back); front.dispose(); back.dispose(); }
     for (const zone of this.zones) zone.environment?.dispose();
     this.scene.environment = null;
+    this.proxies.dispose();
+    this.view.dispose();
+    this.blank.dispose();
     this.cube.dispose();
     this.pmrem.dispose();
     this.probeTarget.dispose();

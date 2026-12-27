@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FLOOR_MATERIALS, SURFACE_MATERIALS } from '../src/apartment/schema';
+import { AVERAGES } from '../src/materials/averages';
 import { generateMaps, srgbToLinear, type PatternKind } from '../src/materials/generate';
 import { createMaterialLibrary, getLibrary } from '../src/materials/library';
+import type { TextureQueue } from '../src/materials/queue';
 
 const N = 256;
 const KINDS: PatternKind[] = [
@@ -102,4 +104,27 @@ describe('material library', () => {
   it('keeps paint below 0.9 reflectance', () => {
     expect(lib.surface('paint', '#ffffff').color.r).toBeLessThanOrEqual(0.9001);
   });
+});
+
+describe('stand-in colours', () => {
+  it.each(KINDS)('%s averages to its stand-in, so nothing shifts when the texture arrives', (kind) => {
+    const m = generateMaps(kind, N), { albedo, roughness } = AVERAGES[kind], n = N * N;
+    let rough = 0;
+    for (let i = 0; i < n; i++) rough += m.orm[i * 4 + 1] / 255 / n;
+    expect(rough).toBeCloseTo(roughness, 1);
+    expect(!!m.albedo).toBe(!!albedo);
+    if (m.albedo && albedo) albedo.forEach((want, c) => {
+      let got = 0;
+      for (let i = 0; i < n; i++) got += srgbToLinear(m.albedo![i * 4 + c]) / n;
+      expect(Math.abs(got - want)).toBeLessThan(0.01);
+    });
+  });
+});
+
+it('draws nothing on the calling thread when there is a queue', () => {
+  const asked: unknown[] = [];
+  const lib = createMaterialLibrary({ queue: { draw: (request: unknown) => asked.push(request) } as unknown as TextureQueue });
+  const m = lib.floor('oak', '#888888');
+  for (const t of [m.map, m.normalMap, m.roughnessMap] as THREE.DataTexture[]) expect(t.image.width).toBe(1);
+  expect(asked).toHaveLength(2);
 });

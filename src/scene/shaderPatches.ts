@@ -33,11 +33,24 @@ if (!pars.includes('worldNormal * vec3( 0.06, 0.0, 0.06 );')) {
 }
 
 /**
+ * Soft shadows are sampled at a few random spots per pixel, which leaves grain. Moving the pattern from frame to frame lets the
+ * average over frames (see RefinePass.ts) come out clean.
+ */
+export const sampleShift = { x: 0, y: 0 };
+const shadowPars = THREE.ShaderChunk.shadowmap_pars_fragment;
+if (!shadowPars.includes('sampleShift')) {
+  if (!shadowPars.includes('interleavedGradientNoise( gl_FragCoord.xy )')) throw new Error('three.js changed shadowmap_pars_fragment; update src/scene/shaderPatches.ts');
+  THREE.ShaderChunk.shadowmap_pars_fragment = `uniform vec2 sampleShift;\n${shadowPars.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', 'interleavedGradientNoise( gl_FragCoord.xy + sampleShift )')}`;
+}
+
+/**
  * Bounced light is baked, so between bakes it is scaled to the light of the moment (see lightEstimate.ts), one gain per grid.
  * three copies vectors it finds in a uniform, so they are wrapped: every material then reads the same live values.
  */
 export const probeGain = [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)];
 for (const shader of Object.values(THREE.ShaderLib) as Array<{ uniforms: Record<string, THREE.IUniform> }>) {
+  // Wrapped for the same reason.
+  if ('probesSH' in shader.uniforms) shader.uniforms.sampleShift = { value: sampleShift };
   if ('probesSH' in shader.uniforms) shader.uniforms.probeGain = { value: probeGain.map((gain) => ({ toArray: (out: number[], at: number) => gain.toArray(out, at) })) };
 }
 

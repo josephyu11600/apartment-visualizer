@@ -3,6 +3,7 @@ import { cutMaterial } from '../apartment/geometry';
 import { getAsset } from '../catalog';
 import { tiltQuaternion, transformPoint } from '../catalog/orientation';
 import { kelvinToRGB } from '../catalog/kelvin';
+import { texturesReady } from '../materials/queue';
 import { useStore } from '../store';
 import { outdoorCopy } from './outdoorView';
 import { sceneRefs } from './refs';
@@ -185,6 +186,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, report: (s: PhotoSta
     import('oidn-webgpu'),
     import('oidn-weights/rt_hdr_alb_nrm.tza?url'),
   ]);
+  await texturesReady();
   if (signal.aborted) return;
 
   const target = useStore.getState().photo.target;

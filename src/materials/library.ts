@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { FloorMaterial, SurfaceMaterial } from '../apartment/schema';
 import type { MaterialLibrary } from './types';
-import { generateMaps, tintAlbedo, type PatternKind, type PbrMaps } from './generate';
+import { AVERAGES } from './averages';
+import { generateMaps, tileSize, tintAlbedo, type PatternKind } from './generate';
+import { textureQueue, type TextureQueue } from './queue';
 
 export type WoodKind = 'oak' | 'walnut' | 'white' | 'black';
 export type MetalKind = 'brass' | 'chrome' | 'black' | 'steel';
@@ -18,24 +20,28 @@ export type FullMaterialLibrary = MaterialLibrary & {
 const FLOOR_KINDS = new Set<PatternKind>(['oak', 'light-oak', 'walnut', 'herringbone-oak', 'concrete', 'tile-white', 'tile-grey', 'tile-hex', 'marble', 'carpet']);
 
 interface Base {
-  maps: PbrMaps;
+  size: number;
+  tile: [number, number];
+  /** Present only when maps are drawn on the spot. */
+  colours: Uint8Array | null;
   albedo: THREE.DataTexture | null;
   normal: THREE.DataTexture;
   orm: THREE.DataTexture;
 }
 
-export function createMaterialLibrary(options: { size?: number; anisotropy?: number } = {}): FullMaterialLibrary & { dispose(): void } {
+export function createMaterialLibrary(options: { size?: number; anisotropy?: number; queue?: TextureQueue } = {}): FullMaterialLibrary & { dispose(): void } {
   const size = options.size ?? 1024;
   const anisotropy = options.anisotropy ?? 8;
+  const { queue } = options;
   const bases = new Map<PatternKind, Base>();
   const materials = new Map<string, THREE.MeshPhysicalMaterial>();
   const textures: THREE.Texture[] = [];
 
-  function texture(data: Uint8Array, maps: PbrMaps, srgb: boolean): THREE.DataTexture {
-    const t = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, maps.size, maps.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  function texture(data: Uint8Array, px: number, tile: [number, number], srgb: boolean): THREE.DataTexture {
+    const t = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, px, px, THREE.RGBAFormat, THREE.UnsignedByteType);
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1 / maps.tile[0], 1 / maps.tile[1]);
+    t.repeat.set(1 / tile[0], 1 / tile[1]);
     t.magFilter = THREE.LinearFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.generateMipmaps = true;
@@ -45,11 +51,29 @@ export function createMaterialLibrary(options: { size?: number; anisotropy?: num
     return t;
   }
 
+  /** One texel of a linear colour, which the finished map replaces. */
+  function flat(color: THREE.Color, tile: [number, number]) {
+    const { r, g, b } = color.clone().convertLinearToSRGB();
+    return texture(new Uint8Array([r * 255, g * 255, b * 255, 255]), 1, tile, true);
+  }
+
   function base(kind: PatternKind): Base {
     let b = bases.get(kind);
     if (!b) {
-      const maps = generateMaps(kind, FLOOR_KINDS.has(kind) ? size * 2 : size);
-      b = { maps, albedo: null, normal: texture(maps.normal, maps, false), orm: texture(maps.orm, maps, false) };
+      const px = FLOOR_KINDS.has(kind) ? size * 2 : size, tile = tileSize(kind);
+      if (queue) {
+        const { albedo, roughness } = AVERAGES[kind];
+        b = {
+          size: px, tile, colours: null,
+          albedo: albedo && flat(new THREE.Color(...albedo), tile),
+          normal: texture(new Uint8Array([128, 128, 255, 255]), 1, tile, false),
+          orm: texture(new Uint8Array([255, roughness * 255, 255, 255]), 1, tile, false),
+        };
+        queue.draw({ kind, size: px }, b);
+      } else {
+        const maps = generateMaps(kind, px);
+        b = { size: px, tile, colours: maps.albedo, albedo: null, normal: texture(maps.normal, px, tile, false), orm: texture(maps.orm, px, tile, false) };
+      }
       bases.set(kind, b);
     }
     return b;
@@ -70,10 +94,14 @@ export function createMaterialLibrary(options: { size?: number; anisotropy?: num
     const b = base(kind);
     let map: THREE.DataTexture;
     if (color === undefined) {
-      map = b.albedo ??= texture(b.maps.albedo!, b.maps, true);
+      map = b.albedo ??= texture(b.colours!, b.size, b.tile, true);
     } else {
       const c = new THREE.Color(color); // linear working space
-      map = texture(tintAlbedo(b.maps.albedo!, [c.r, c.g, c.b]), b.maps, true);
+      const tint: [number, number, number] = [c.r, c.g, c.b];
+      if (queue) {
+        map = flat(c, b.tile);
+        queue.draw({ kind, size: b.size, tint }, { albedo: map });
+      } else map = texture(tintAlbedo(b.colours!, tint), b.size, b.tile, true);
     }
     return new THREE.MeshPhysicalMaterial({ map, normalMap: b.normal, roughnessMap: b.orm, roughness: 1, metalness: 0, ...params });
   }
@@ -169,7 +197,10 @@ export function createMaterialLibrary(options: { size?: number; anisotropy?: num
 
 let shared: (FullMaterialLibrary & { dispose(): void }) | null = null;
 
+/** Phones have a fraction of the memory, and their screens can't show the difference. */
+const textureSize = () => (matchMedia('(pointer: coarse)').matches ? 512 : 1024);
+
 export function getLibrary(): FullMaterialLibrary {
-  shared ??= createMaterialLibrary();
+  shared ??= createMaterialLibrary(textureQueue ? { queue: textureQueue, size: textureSize() } : {});
   return shared;
 }

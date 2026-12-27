@@ -12,6 +12,7 @@ import { Inspector } from './ui/Inspector';
 import { Joystick } from './ui/Joystick';
 import { useUnlockOnPlace } from './ui/lock';
 import { COARSE, useMedia } from './ui/media';
+import { Layouts } from './ui/Layouts';
 import { Messages } from './ui/Messages';
 import { ProjectMenu } from './ui/ProjectMenu';
 import { SampleConfirm } from './ui/SampleConfirm';
@@ -53,6 +54,7 @@ export default function App() {
           {!photo && !placing && touch && walking && !drawer && <Joystick />}
           <Messages />
           <ImportDialog />
+          <Layouts />
           <SampleConfirm />
           <FileDrop />
         </div>

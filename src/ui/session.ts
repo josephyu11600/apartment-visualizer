@@ -4,10 +4,27 @@ import { AUTOSAVE_KEY, BACKUP_KEY, exportProject, parseProject, serialiseProject
 import { useStore } from '../store';
 import { useUi } from './uiStore';
 
-const projectData = (): ProjectData | null => {
+export const projectData = (): ProjectData | null => {
   const { apartment, items, imported, env } = useStore.getState();
   return apartment ? { apartment, items, imported, env } : null;
 };
+
+/** The current layout as it would be saved. */
+export const currentText = () => { const data = projectData(); return data && serialiseProject(data); };
+
+/** Opens a layout saved in this browser. False if it can't be read; nothing changes then. */
+export async function openSaved(text: string, name: string) {
+  const { project, errors, warnings } = await parseProject(text);
+  if (!project) { useUi.getState().set({ report: { title: `Couldn't open ${name}`, intro: 'Nothing was changed.', errors, warnings: [] } }); return false; }
+  const hints = new Set(parseApartment(project.apartment).warnings.map(String));
+  const lost = warnings.filter((w) => !hints.has(w));
+  const store = useStore.getState();
+  store.set({ imported: project.imported, draggingAssetId: null });
+  store.setEnv(project.env);
+  store.loadApartment(project.apartment, project.items);
+  useUi.getState().set(lost.length ? { report: { title: `Opened ${name}`, intro: 'You may want to check these.', errors: [], warnings: lost } } : { notice: `Opened "${name}".` });
+  return true;
+}
 
 const fileName = (name: string) => name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'apartment';
 
@@ -68,11 +85,13 @@ export async function openText(text: string, name: string) {
     store.set({ imported: project.imported, draggingAssetId: null });
     store.setEnv(project.env);
     store.loadApartment(project.apartment, project.items);
+    ui.set({ layoutId: null });
     warn(warnings);
   } else {
     const { apartment, errors, warnings } = parseApartment(json);
     if (!apartment || errors.length) return fail(errors.map(String), warnings.map(String));
     useStore.getState().loadApartment(apartment);
+    ui.set({ layoutId: null });
     warn(warnings.map(String));
   }
 }
@@ -93,6 +112,7 @@ export const SAMPLES = [
 
 /** Opens a bundled file, either a project or a bare apartment. */
 export async function loadSample(file: string) {
+  useUi.getState().set({ layoutId: null });
   try {
     // BASE_URL keeps this working when the app is deployed under a sub-path.
     const response = await fetch(`${import.meta.env.BASE_URL}${file}`);

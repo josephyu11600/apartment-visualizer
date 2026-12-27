@@ -1,8 +1,8 @@
 import './shaderPatches';
-import { Suspense, useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type EffectComposer as Composer } from 'postprocessing';
 import * as THREE from 'three';
 import { cutMaterial, roomAt } from '../apartment/geometry';
 import { useStore } from '../store';
@@ -15,14 +15,17 @@ import Interaction from './Interaction';
 import { Lighting } from './Lighting';
 import Measurements from './Measurements';
 import { PhotoMode } from './PhotoMode';
+import { Curtain, Later } from './Curtain';
+import { Quality } from './Quality';
+import { RefinePass } from './RefinePass';
 import { outdoorScale, setOutdoorScale } from './outdoorView';
 import { navigation } from './navigation';
 import { sceneRefs, wake } from './refs';
 import type { SkyState } from './sun';
 
 const backdrop = new Backdrop();
-/** Beyond 1.5x, extra pixels cost far more frame time than they add in sharpness. Photo mode always uses full resolution. */
-const MAX_DPR = 1.5;
+/** The canvas is this sharp at most. Moving views are drawn at fewer pixels than that, still ones are refined up to it (see Quality.tsx). */
+const MAX_DPR = 2;
 
 function SceneBinding() {
   const scene = useThree((s) => s.scene);
@@ -52,21 +55,6 @@ function SceneBinding() {
       scene.backgroundIntensity = 1 / sceneRefs.exposure;
       sceneRefs.backdrop.copy(backdrop.middle);
     }
-  });
-  return null;
-}
-
-/** Lowers resolution for good on machines that can't keep up. Never switches back and forth: that reads as flicker. */
-function ResolutionGuard() {
-  const setDpr = useThree((s) => s.setDpr);
-  const state = useMemo(() => ({ average: 1 / 60, slow: 0, scale: 1 }), []);
-  useFrame((_, delta) => {
-    if (!navigation.moving || delta > 0.25) return;
-    state.average += (delta - state.average) * 0.1;
-    state.slow = state.average > 1 / 45 ? state.slow + delta : 0;
-    if (state.slow < 0.8 || state.scale < 0.6) return;
-    state.scale *= 0.8; state.slow = 0; state.average = 1 / 60;
-    setDpr(Math.min(window.devicePixelRatio, MAX_DPR) * state.scale);
   });
   return null;
 }
@@ -130,6 +118,15 @@ export function download(blob: Blob, name = `apartment-${new Date().toISOString(
 export default function Viewport() {
   const apartment = useStore((s) => s.apartment);
   const photo = useStore((s) => s.renderMode === 'photo');
+  // Each apartment opens behind the curtain, which lifts once that one is lit.
+  const [shown, setShown] = useState<typeof apartment>(null);
+  const ready = shown === apartment;
+  const [progress, setProgress] = useState(0);
+  const composer = useRef<Composer>(null);
+  const occlusion = useRef(null);
+  // Leaving the effect chain disposes of it, so each apartment gets its own.
+  const refine = useMemo(() => new RefinePass(), [apartment]); // eslint-disable-line
+  const reveal = useCallback(() => setShown(apartment), [apartment]);
   if (!apartment) return null;
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
@@ -140,25 +137,32 @@ export default function Viewport() {
       >
         <SceneBinding />
         <SaveImage />
-        <ResolutionGuard />
         <SleepWhenIdle />
         <Suspense fallback={null}>
           <Shell apartment={apartment} />
           <Items />
-          <Exterior apartment={apartment} />
+          <Later><Exterior apartment={apartment} /></Later>
         </Suspense>
         <Cameras />
         <Lighting apartment={apartment} />
         <Interaction />
         <Measurements />
-        <EffectComposer multisampling={window.devicePixelRatio > 1.4 ? 0 : 4} enableNormalPass={false}>
-          <N8AO aoRadius={0.7} distanceFalloff={0.8} intensity={3.2} quality="medium" halfRes color="black" />
+        {!ready ? <Curtain onReady={reveal} onProgress={setProgress} /> : <>
+        <Quality composer={composer} refine={refine} occlusion={occlusion} />
+        <EffectComposer ref={composer} multisampling={window.devicePixelRatio > 1.4 ? 0 : 4} enableNormalPass={false}>
+          <N8AO ref={occlusion} aoRadius={0.7} distanceFalloff={0.8} intensity={3.2} quality="medium" halfRes color="black" />
           <Bloom intensity={0.035} luminanceThreshold={0} luminanceSmoothing={0} mipmapBlur radius={0.72} />
           <WhiteBalance />
           <ToneMapping mode={ToneMappingMode.AGX} />
           <SMAA />
+          <primitive object={refine} />
         </EffectComposer>
+        </>}
       </Canvas>
+      <div className={ready ? 'curtain open' : 'curtain'} role="progressbar" aria-label="Preparing the room" aria-valuenow={progress} aria-hidden={ready}>
+        <p>Preparing the room</p>
+        <i style={{ transform: `scaleX(${progress / 100})` }} />
+      </div>
       {photo && <PhotoMode />}
     </div>
   );

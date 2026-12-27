@@ -1,7 +1,8 @@
 import { Menu } from '@base-ui/react/menu';
-import { ChevronDown, Download, FolderOpen, House, Save, Upload } from 'lucide-react';
+import { ChevronDown, Download, FolderOpen, House, LayoutGrid, Save, Upload } from 'lucide-react';
 import { useRef } from 'react';
 import { useStore } from '../store';
+import { useUi } from './uiStore';
 import { exportApartment, openFile, requestSample, SAMPLES, saveProject } from './session';
 
 export function ProjectMenu() {
@@ -20,10 +21,12 @@ export function ProjectMenu() {
         <Menu.Portal>
           <Menu.Positioner className="layer" sideOffset={10} align="start" collisionPadding={8}>
             <Menu.Popup className="glass pop menu">
+              <Menu.Item className="menu-item" disabled={!name} onClick={() => useUi.getState().set({ layoutsOpen: true })}><LayoutGrid />My layouts…</Menu.Item>
+              <Menu.Separator className="menu-sep" />
               <Menu.Item className="menu-item" onClick={pick}><FolderOpen />Open apartment file…</Menu.Item>
               <Menu.Separator className="menu-sep" />
-              <Menu.Item className="menu-item" disabled={!name} onClick={() => void saveProject()}><Save />Save project</Menu.Item>
-              <Menu.Item className="menu-item" onClick={pick}><Upload />Open project…</Menu.Item>
+              <Menu.Item className="menu-item" disabled={!name} onClick={() => void saveProject()}><Save />Save project file</Menu.Item>
+              <Menu.Item className="menu-item" onClick={pick}><Upload />Open project file…</Menu.Item>
               <Menu.Separator className="menu-sep" />
               <Menu.Item className="menu-item" disabled={!name} onClick={exportApartment}><Download />Export apartment</Menu.Item>
               <Menu.Separator className="menu-sep" />

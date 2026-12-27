@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createItem, itemObject } from '../catalog';
 import type { Asset } from '../catalog/types';
+import { texturesReady } from '../materials/queue';
 
 const SIZE = 256;
 const cache = new Map<string, Promise<string>>();
@@ -35,6 +36,7 @@ async function render(asset: Asset): Promise<string> {
   const item = createItem(asset, [0, 0, 0], 0);
   if (item.light) item.light = { ...item.light, on: false };
   const model = await itemObject(asset, item);
+  await texturesReady();
   const { renderer, scene, camera } = getStudio();
   scene.add(model);
   const sphere = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());

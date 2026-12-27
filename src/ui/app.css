@@ -21,6 +21,11 @@ body { background: #181918; }
 /* Base UI popups live in body; keep them above everything in the app. */
 #root { isolation: isolate; }
 .stage { position: absolute; inset: 0; }
+/* Covers the scene until it can be shown finished. The controls above it already work. */
+.curtain { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; background: #20211f; color: #d9d8d3; font-size: 14px; text-align: center; pointer-events: none; transition: opacity .5s; }
+.curtain p { margin: 0; }
+.curtain i { display: block; width: 180px; height: 3px; border-radius: 2px; background: #ffc266; transform-origin: left; transition: transform .3s; }
+.curtain.open { opacity: 0; visibility: hidden; transition: opacity .5s .1s, visibility 0s .6s; }
 h2, h3, p { margin: 0; }
 h2 { font-size: 13px; font-weight: 600; letter-spacing: -0.005em; }
 h3 { font-size: 12px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
@@ -240,6 +245,19 @@ kbd { font: inherit; font-size: 11px; color: var(--text-2); background: var(--fi
 .help { font-size: 12px; margin-top: -6px; }
 .problem { color: var(--danger); }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.save-row { display: flex; gap: 8px; }
+.save-row .btn { flex: none; height: 34px; }
+.layouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.layouts li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.layout { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 12px; text-align: left; }
+.layout:hover { background: var(--fill-hover); }
+.layout > img, .layout > .blank { width: 64px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--fill); flex: none; }
+.layout > span:not(.blank) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.layout b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layout small { color: var(--text-2); font-size: 12px; }
+.layout > svg { color: var(--accent); flex: none; }
+.ask { flex-basis: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 6px 8px; font-size: 13px; }
+.ask > span { flex: 1; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field > span:first-child { color: var(--text-2); font-size: 12px; }
 .select { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 34px; padding: 0 10px 0 11px; border-radius: var(--r-control); background: var(--fill); overflow: hidden; }

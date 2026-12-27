@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { textureQueue } from '../materials/queue';
 
 /** Live three.js objects shared between scene modules without going through React. */
 export const sceneRefs = {
@@ -21,6 +22,11 @@ export const sceneRefs = {
   exposure: 1,
   /** Ambient light the open views add so that windowless rooms stay readable. */
   fill: 0,
+  /** Parts of the scene still being built; lighting waits for them. */
+  building: 0,
+  /** How far the first light bake has come, 0 to 1, and whether light, reflections and exposure are all in. */
+  lit: 0,
+  ready: false,
   /** False while bounced light or exposure is still catching up. */
   settled: false,
   /** Shows the piece being placed at a screen position; true if it fits there. Set by Interaction. */
@@ -34,7 +40,8 @@ export const lightingVersion = { value: 0, /** As `value`, but not counting chan
 export const invalidateLighting = (skyOnly = false) => { lightingVersion.value++; if (!skyOnly) lightingVersion.indoors++; wake.now(); };
 
 /** Rendering sleeps while nothing changes; anything that changes the picture calls this. Set by the viewport. */
-export const wake = { now: () => {} };
+export const wake = { now: () => {}, /** Something visible changed that no store or camera knows about. */ changed: () => {} };
+if (textureQueue) textureQueue.onArrive = () => { wake.changed(); wake.now(); };
 
 // Handy when inspecting the running app from the browser console.
 if (import.meta.env?.DEV && typeof window !== 'undefined') Object.assign(window, { sceneRefs, lightingVersion, invalidateLighting });

@@ -12,6 +12,7 @@ import { getLibrary } from '../materials/library';
 import { useStore } from '../store';
 import { buildBounds, mergeStatic } from './mergeStatic';
 import { setEmission } from './emitters';
+import { inTurn } from './building';
 import { invalidateLighting, sceneRefs } from './refs';
 
 function disposeGeometry(root: THREE.Object3D) {
@@ -97,7 +98,7 @@ function Item({ item }: { item: PlacedItem }) {
   useEffect(() => {
     if (!asset) return;
     let live = true;
-    void Promise.resolve(itemObject(asset, item)).then((group) => { if (live) setObject(group); })
+    void inTurn(() => (live ? itemObject(asset, item) : null)).then((group) => { if (live && group) setObject(group); })
       .catch((error) => console.error(`Could not build ${asset.name}`, error));
     return () => { live = false; };
   }, [asset, dimsKey, color]); // eslint-disable-line

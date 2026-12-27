@@ -54,6 +54,8 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
   useEffect(() => {
     const c = new LightingController(gl, scene, apartment);
     controller.current = c;
+    sceneRefs.ready = false;
+    sceneRefs.lit = 0;
     if (import.meta.env.DEV) Object.assign(window, { lightingController: c });
     invalidateLighting();
     return () => { controller.current = null; c.dispose(); };
@@ -155,6 +157,8 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
     fill.current!.color.setRGB(1 / sceneRefs.whiteBalance.x, 1 / sceneRefs.whiteBalance.y, 1 / sceneRefs.whiteBalance.z);
     const preparing = controller.current?.ready ? 0 : 0.9;
     fill.current!.intensity = Math.max(preparing, (1 - insideBlend.current) * (0.3 - 0.25 * night)) / sceneRefs.exposure;
+    sceneRefs.lit = controller.current?.progress ?? 0;
+    sceneRefs.ready = controller.current?.ready ?? false;
     sceneRefs.fill = fill.current!.intensity;
     sceneRefs.settled = controller.current?.settled ?? false;
   });
@@ -162,7 +166,7 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
   return (
     <>
       <ambientLight ref={fill} intensity={0} />
-      <directionalLight ref={sun} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.015} shadow-radius={2.5} />
+      <directionalLight ref={sun} castShadow shadow-autoUpdate={false} shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.015} shadow-radius={2.5} />
       {Array.from({ length: pointCount }, (_, i) => (
         <pointLight key={`p${i}`} ref={(l) => { if (l) points.current[i] = l; }} castShadow={i < POINTS} intensity={0} shadow-autoUpdate={false}
           shadow-mapSize={[1024, 1024]} shadow-camera-near={0.03} shadow-camera-far={20} shadow-bias={-0.002} shadow-normalBias={0.02} shadow-radius={7} />
