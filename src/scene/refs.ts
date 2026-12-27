@@ -19,6 +19,8 @@ export const sceneRefs = {
   sky: null as THREE.DataTexture | null,
   /** Current auto exposure including the user's compensation. */
   exposure: 1,
+  /** Ambient light the open views add so that windowless rooms stay readable. */
+  fill: 0,
   /** False while bounced light or exposure is still catching up. */
   settled: false,
   /** Shows the piece being placed at a screen position; true if it fits there. Set by Interaction. */

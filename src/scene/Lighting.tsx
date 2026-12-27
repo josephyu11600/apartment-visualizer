@@ -155,6 +155,7 @@ export function Lighting({ apartment }: { apartment: Apartment }) {
     fill.current!.color.setRGB(1 / sceneRefs.whiteBalance.x, 1 / sceneRefs.whiteBalance.y, 1 / sceneRefs.whiteBalance.z);
     const preparing = controller.current?.ready ? 0 : 0.9;
     fill.current!.intensity = Math.max(preparing, (1 - insideBlend.current) * (0.3 - 0.25 * night)) / sceneRefs.exposure;
+    sceneRefs.fill = fill.current!.intensity;
     sceneRefs.settled = controller.current?.settled ?? false;
   });
 
