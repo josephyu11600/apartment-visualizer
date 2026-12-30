@@ -7,8 +7,8 @@ import { apartmentBounds, roomAt } from '../apartment/geometry';
 import type { Apartment, Vec2 } from '../apartment/schema';
 import { useStore, type CameraMode } from '../store';
 import {
-  classifyWheel, forwardOf, halfTan, navigation, outward, panBy, turnBy,
-  SETTLE_MS, wallHidden, type View, type WallPlan, type WheelKind, type WheelMemory,
+  classifyFingers, classifyWheel, forwardOf, halfTan, navigation, outward, panBy, turnBy,
+  SETTLE_MS, TOUCH_SLOP, turnBetween, wallHidden, type TwoFingerKind, type View, type WallPlan, type WheelKind, type WheelMemory,
 } from './navigation';
 import {
   barriers, buildGrid, doorAssist, doorWanted, findPath, nearestFree, obstacleBoxes, openYaw, passages, reachable, walkBy, type Grid, type Passage, type World,
@@ -708,7 +708,9 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
   let drag: { id: number; kind: Gesture; x: number; y: number; time: number; started: boolean; depth: number } | null = null;
   /** A press that may turn out to be a click or tap. */
   let tap: { id: number; x: number; y: number; time: number; selected: boolean } | null = null;
-  const pinch = { x: 0, y: 0, span: 1, angle: 0, active: false };
+  const pinch = { x: 0, y: 0, span: 1, angle: 0, active: false, kind: null as TwoFingerKind | null };
+  /** Fingers heard from since the pair was last judged. */
+  const reported = new Set<number>();
   let space = false;
   let hover = false;
   const speed = { x: 0, y: 0 };
@@ -737,13 +739,15 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
       zoom(pinch.x, pinch.y, amount);
       pan(dx, dy, camera.position.y);
     } else {
-      zoom(pinch.x, pinch.y, amount);
-      // Twisting turns the model with the fingers.
-      const twist = Math.atan2(Math.sin(s.angle - pinch.angle), Math.cos(s.angle - pinch.angle));
-      hold();
-      rig.yaw += twist;
-      show();
-      slideBy(pinch.x, pinch.y, dx, dy);
+      if (!pinch.kind) return;
+      if (pinch.kind === 'zoom') zoom(s.x, s.y, amount);
+      else if (pinch.kind === 'turn') orbit(dx, dy);
+      else {
+        // Twisting turns the model with the fingers.
+        hold();
+        rig.yaw += turnBetween(pinch.angle, s.angle);
+        show();
+      }
     }
     Object.assign(pinch, s);
   };
@@ -760,14 +764,16 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
       ? { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, selected: !!s.selectedId && !s.furnitureLocked }
       : null;
     if (e.pointerType === 'touch') {
-      if (pointerClaim.active) return;
+      // Counted even when furniture has claimed the finger: a second one then turns or zooms the view instead.
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointerClaim.active) return;
       if (touches.size === 2) {
         drag = null;
         tap = null;
         const s = spread();
         grabAt(s.x, s.y);
-        Object.assign(pinch, s, { active: true });
+        Object.assign(pinch, s, { active: true, kind: null });
+        reported.clear();
         el.setPointerCapture(e.pointerId);
         return;
       }
@@ -779,7 +785,7 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
     const panning = e.button === 1 || e.button === 2 || (e.button === 0 && (e.shiftKey || space));
     if (e.button === 1) e.preventDefault();
     if (panning) startDrag(e, 'pan');
-    else if (e.button === 0) startDrag(e, m === 'plan' ? 'pan' : m === 'walk' ? 'look' : 'orbit');
+    else if (e.button === 0) startDrag(e, m === 'walk' ? 'look' : m === 'plan' || e.pointerType === 'touch' ? 'pan' : 'orbit');
   };
 
   /** Space+drag pans even when it starts on furniture, so it has to be taken before the canvas sees it. */
@@ -796,6 +802,17 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
     if (!live()) return;
     if (touches.has(e.pointerId)) {
       const t = touches.get(e.pointerId)!;
+      if (pinch.active && !pinch.kind) {
+        // Fingers report one after the other, and halfway through a pinch looks like a drag. So judge only once a finger
+        // reports again, when the other has had its turn, and start from there without a jump.
+        if (reported.has(e.pointerId)) {
+          reported.clear();
+          const s = spread();
+          pinch.kind = classifyFingers(pinch, s);
+          if (pinch.kind) Object.assign(pinch, s);
+        }
+        reported.add(e.pointerId);
+      }
       t.x = e.clientX;
       t.y = e.clientY;
       if (touches.size >= 2 && pinch.active) {
@@ -813,7 +830,7 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
     if (!drag || e.pointerId !== drag.id || pointerClaim.active) return;
     if (!drag.started) {
       // A finger wobbles more than a mouse.
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= (e.pointerType === 'touch' ? 9 : DRAG_PX)) return;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= (e.pointerType === 'touch' ? TOUCH_SLOP : DRAG_PX)) return;
       tap = null;
       drag.started = true;
       // Pick the pivot only once this really is a drag, using where the press began.
@@ -843,7 +860,9 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
 
   const onUp = (e: PointerEvent) => {
     if (tap && e.pointerId === tap.id && e.type === 'pointerup' && mode() === 'walk' && !tap.selected && e.timeStamp - tap.time < 500
-      && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= (e.pointerType === 'touch' ? 9 : DRAG_PX)) {
+      && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= (e.pointerType === 'touch' ? TOUCH_SLOP : DRAG_PX)
+      // Tapping furniture selects it (see Interaction.tsx).
+      && !(e.pointerType === 'touch' && !useStore.getState().furnitureLocked && cast(e.clientX, e.clientY)?.itemId)) {
       const to = destination(e.clientX, e.clientY);
       const points = to && findPath(gridNow(), [camera.position.x, camera.position.z], to);
       if (points && points.length > 1) startRoute(points);
@@ -852,6 +871,8 @@ export function createNavigation(camera: THREE.PerspectiveCamera, el: HTMLCanvas
     pointing.dirty = true;
     if (touches.delete(e.pointerId) && pinch.active) {
       if (touches.size < 2) pinch.active = false;
+      // Another pair of fingers carries on from where it is.
+      else Object.assign(pinch, spread());
       return;
     }
     if (!drag || e.pointerId !== drag.id) return;

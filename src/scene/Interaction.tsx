@@ -6,12 +6,17 @@ import * as THREE from 'three';
 import { createItem, getAsset, itemObject, orientedDims, tipped, type TiltAxis } from '../catalog';
 import type { Asset, PlacedItem } from '../catalog/types';
 import { useStore } from '../store';
+import { COARSE } from '../ui/media';
 import { axes, ceilingHeightAt, footprint, pointerClaim, resolvePlacement, retilt, toObstacle, wrapAngle, type Guide, type Obstacle, type Placement } from './placement';
+import { TOUCH_SLOP } from './navigation';
 import { sceneRefs } from './refs';
 
 const BLUE = '#ffb84d';
 const RED = '#c8502d';
 const DRAG_PX = 4;
+/** A finger this close to the middle of the selected piece, in pixels, means the piece, however small it looks. */
+const TOUCH_REACH = 30;
+const slop = (e: PointerEvent) => (e.pointerType === 'touch' ? TOUCH_SLOP : DRAG_PX);
 const MIME = 'application/x-asset';
 const NDC = new THREE.Vector2();
 
@@ -81,6 +86,7 @@ export default function Interaction() {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as unknown as { enabled: boolean } | null;
   const invalidate = useThree((s) => s.invalidate);
+  const coarse = useMemo(() => matchMedia(COARSE).matches, []);
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
 
   const items = useStore((s) => s.items);
@@ -137,6 +143,19 @@ export default function Interaction() {
     const onPlane = (y: number): THREE.Vector3 | null => {
       const out = raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
       return out && out.distanceTo(raycaster.ray.origin) < 200 ? out : null;
+    };
+
+    /** Where a finger takes hold of the selected piece, if it is on it or near its middle. */
+    const holds = (p: Pointer, item: PlacedItem, hit: Hit | null): THREE.Vector3 | null => {
+      if (hit?.itemId === item.id) return hit.point;
+      const root = sceneRefs.items.get(item.id);
+      if (!root) return null;
+      const middle = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+      const at = middle.clone().project(camera);
+      if (at.z > 1) return null;
+      const r = gl.domElement.getBoundingClientRect();
+      const away = Math.hypot(r.left + ((at.x + 1) / 2) * r.width - p.x, r.top + ((1 - at.y) / 2) * r.height - p.y);
+      return away <= TOUCH_REACH ? middle : null;
     };
 
     const hitsRing = () => !!ring.current && raycaster.intersectObject(ring.current, false).length > 0;
@@ -304,7 +323,7 @@ export default function Interaction() {
       showGuides([]);
     };
 
-    return { setRay, cast, onPlane, hitsRing, hitsArc, tipDirection, previewAt, clearPreview, place, dragTo, endPress };
+    return { setRay, cast, onPlane, holds, hitsRing, hitsArc, tipDirection, previewAt, clearPreview, place, dragTo, endPress };
   }, [gl, camera, raycaster, showGuides]);
 
   useEffect(() => {
@@ -314,21 +333,37 @@ export default function Interaction() {
 
     // Capture phase, so furniture claims the press before the camera controls see it.
     const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && !e.isPrimary) {
+        // Two fingers move the view, so let go of the furniture; neither finger is a tap any more.
+        down = null;
+        if (press.current) {
+          api.endPress();
+          el.style.cursor = '';
+        }
+        return;
+      }
       if (e.button !== 0 || !e.isPrimary) return;
       down = { x: e.clientX, y: e.clientY };
       const s = useStore.getState();
       if (s.draggingAssetId || s.furnitureLocked) return;
       api.setRay(pointer(e));
-      const arc = api.hitsArc();
-      const rotate = !arc && api.hitsRing();
-      const hit = rotate || arc ? null : api.cast();
-      const id = rotate || arc ? s.selectedId : hit?.itemId;
+      const touch = e.pointerType === 'touch';
+      const selected = s.items.find((i) => i.id === s.selectedId);
+      const under = touch ? api.cast() : null;
+      // A finger covers a small piece and its handles at once: moving the piece comes first.
+      const held = touch && selected ? api.holds(pointer(e), selected, under) : null;
+      const arc = held ? null : api.hitsArc();
+      const rotate = !held && !arc && api.hitsRing();
+      const hit = held || rotate || arc ? null : touch ? under : api.cast();
+      const id = held || rotate || arc ? s.selectedId : hit?.itemId;
       const item = s.items.find((i) => i.id === id);
       if (!item) return;
+      // One finger moves the view, also across furniture. A tap selects a piece, and then it can be dragged.
+      if (touch && item !== selected) return;
       s.select(item.id);
       if (item.locked) return;
       const [x, y, z] = item.position;
-      const grab = arc ? arc.point : rotate ? new THREE.Vector3(x, ring.current!.position.y, z) : hit!.point;
+      const grab = arc ? arc.point : rotate ? new THREE.Vector3(x, ring.current!.position.y, z) : held ?? hit!.point;
       const offset = new THREE.Vector3(x - grab.x, y - grab.y, z - grab.z);
       const r = axes(item.rotation).x;
       const at = api.onPlane(grab.y);
@@ -350,7 +385,7 @@ export default function Interaction() {
       const current = press.current;
       if (current) {
         if (!current.dragging) {
-          if (Math.hypot(e.clientX - current.x, e.clientY - current.y) <= DRAG_PX) return;
+          if (Math.hypot(e.clientX - current.x, e.clientY - current.y) <= slop(e)) return;
           current.dragging = true;
           s.beginEdit();
           s.set({ interacting: true });
@@ -365,12 +400,19 @@ export default function Interaction() {
 
     const onUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      const click = down !== null && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= DRAG_PX;
+      const click = down !== null && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= slop(e);
       down = null;
       const s = useStore.getState();
       if (press.current) {
+        const { dragging, rotate, tip } = press.current;
         api.endPress();
         el.style.cursor = '';
+        // The press went to the selected piece; a tap may still mean another one right beside it.
+        if (e.pointerType === 'touch' && e.type === 'pointerup' && !dragging && !rotate && !tip) {
+          api.setRay(pointer(e));
+          const id = api.cast()?.itemId;
+          if (id) s.select(id);
+        }
       } else if (click && s.draggingAssetId) {
         api.previewAt(pointer(e));
         api.place();
@@ -505,7 +547,8 @@ export default function Interaction() {
   const size = selected ? orientedDims(selected.dims, selected.tilt) : null;
   const radius = size ? Math.hypot(size[0], size[2]) / 2 + 0.12 : 0;
   const showRing = selected && selectedAsset && selectedAsset.mount !== 'wall' && !selected.locked && !draggingAssetId;
-  const showArcs = selected && selectedAsset && !selected.locked && !draggingAssetId;
+  // Under a finger these would cover a small piece, and tip it over when it was meant to move. The Edit sheet tips it instead.
+  const showArcs = !coarse && selected && selectedAsset && !selected.locked && !draggingAssetId;
   const guideY = selected ? (selectedAsset?.mount === 'surface' ? selected.position[1] : 0) + 0.012 : 0.012;
 
   return (
@@ -584,7 +627,6 @@ const EYE = new THREE.Vector3();
 function TiltArcs({ item, mount, arcs }: { item: PlacedItem; mount: Asset['mount']; arcs: RefObject<Arcs> }) {
   const root = useRef<THREE.Group>(null);
   const groups = useRef<{ x: THREE.Group | null; z: THREE.Group | null }>({ x: null, z: null });
-  const coarse = useMemo(() => matchMedia('(pointer: coarse)').matches, []);
   const [w, h, d] = orientedDims(item.dims, item.tilt);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => invalidate(), [invalidate]);
@@ -638,9 +680,9 @@ function TiltArcs({ item, mount, arcs }: { item: PlacedItem; mount: Asset['mount
                 <meshBasicMaterial color={ARC_COLORS[axis]} toneMapped={false} transparent depthTest={false} depthWrite={false} />
               </mesh>
             ))}
-            {/* Wider invisible target: about 30 px across for a mouse, 44 for a finger. */}
+            {/* Wider invisible target, about 30 px across. */}
             <mesh ref={(m) => { arcs.current[axis] = m; }} rotation-z={(Math.PI - ARC) / 2} visible={false}>
-              <torusGeometry args={[1, coarse ? 0.48 : 0.32, 8, 24, ARC]} />
+              <torusGeometry args={[1, 0.32, 8, 24, ARC]} />
               <meshBasicMaterial />
             </mesh>
           </group>

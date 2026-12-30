@@ -12,6 +12,9 @@ export const navigation = {
 };
 export const SETTLE_MS = 150;
 
+/** How far a finger may wobble and still count as a tap, in pixels. */
+export const TOUCH_SLOP = 9;
+
 export const halfTan = (fov: number) => Math.tan(THREE.MathUtils.degToRad(fov) / 2);
 
 // ---------------------------------------------------------------- wheel
@@ -48,6 +51,30 @@ export function classifyWheel(e: WheelSample, previous: WheelMemory | null): Whe
   if (size >= 4 && Math.abs(size / 4.000244140625 - Math.round(size / 4.000244140625)) < 1e-6 && !Number.isInteger(size)) return 'mouse';
   return Number.isInteger(size) && size >= 50 && e.deltaX === 0 ? 'mouse' : 'trackpad';
 }
+
+// ---------------------------------------------------------------- two fingers
+
+export interface Fingers { x: number; y: number; span: number; angle: number }
+export type TwoFingerKind = 'zoom' | 'turn' | 'twist';
+const TWO_FINGER_SLOP = 8;
+
+/**
+ * What two fingers are doing, judged by what they have done most of since they landed: spreading, moving together or
+ * twisting. Null until it is clear. A gesture then stays that kind, so zooming never turns the view and turning never zooms.
+ */
+export function classifyFingers(from: Fingers, to: Fingers): TwoFingerKind | null {
+  const zoom = Math.abs(to.span - from.span) / 2;
+  const turn = Math.hypot(to.x - from.x, to.y - from.y);
+  const twist = (Math.abs(turnBetween(from.angle, to.angle)) * from.span) / 2;
+  const most = Math.max(zoom, turn, twist);
+  if (most < TWO_FINGER_SLOP) return null;
+  // With one finger resting, the middle moves as much as the fingers spread or twist: that is no drag.
+  if (turn > 1.2 * Math.max(zoom, twist)) return 'turn';
+  return zoom >= twist ? 'zoom' : 'twist';
+}
+
+/** Shortest way round from one angle to another. */
+export const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 // ---------------------------------------------------------------- camera moves
 

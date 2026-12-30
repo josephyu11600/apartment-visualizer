@@ -8,7 +8,7 @@ import {
 import { Apartment } from '../src/apartment/schema';
 import { barriers, buildGrid, doorAssist, findPath, obstacleBoxes, passages, walkBy, type World } from '../src/scene/navigationWalk';
 import {
-  classifyWheel, forwardOf, panBy, turnBy, wallHidden,
+  classifyFingers, classifyWheel, forwardOf, panBy, turnBy, wallHidden,
   type View, type WallPlan, type WheelKind, type WheelSample,
 } from '../src/scene/navigation';
 
@@ -33,6 +33,24 @@ describe('classifyWheel', () => {
     const prev = { kind: 'trackpad' as const, time: 900 };
     expect(kind({ deltaY: 120 }, prev)).toBe('trackpad');
     expect(kind({ deltaY: 120, timeStamp: 2000 }, prev)).toBe('mouse');
+  });
+});
+
+describe('classifyFingers', () => {
+  const from = { x: 200, y: 300, span: 120, angle: 3.1 };
+  it('waits until it is clear', () => expect(classifyFingers(from, { ...from, x: 204, span: 126 })).toBeNull());
+  it('tells a pinch from a drag, whichever there is more of', () => {
+    expect(classifyFingers(from, { ...from, span: 150, y: 306 })).toBe('zoom');
+    expect(classifyFingers(from, { ...from, span: 90 })).toBe('zoom');
+    expect(classifyFingers(from, { ...from, span: 126, y: 320 })).toBe('turn');
+  });
+  it('takes one finger moving beside a resting one for a pinch or a twist', () => {
+    expect(classifyFingers(from, { ...from, x: 210, span: 140 })).toBe('zoom');
+    expect(classifyFingers(from, { ...from, y: 310, angle: from.angle + 20 / 120 })).toBe('twist');
+  });
+  it('spots a twist, also across the half turn', () => {
+    expect(classifyFingers(from, { ...from, angle: -2.9 })).toBe('twist');
+    expect(classifyFingers(from, { ...from, angle: 3.1 - 2 * Math.PI })).toBeNull();
   });
 });
 

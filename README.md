@@ -75,6 +75,9 @@ one-bedroom. Your work is saved in the browser; use **Save project** to keep a c
 | Wheel or pinch | zoom | step forward or back | zoom |
 | Other | double-click a floor to go there | WASD or arrows, or click the floor | |
 
+On a touch screen, in Orbit: one finger moves, two fingers dragged together turn (or twist to spin), and a pinch zooms. Each gesture does
+only one of these. Tap a piece to select it, then drag it to move it; drag its ring to turn it. Tipping is under **Edit**.
+
 `1` `2` `3` switch views, `F` frames, `Home` resets, `L` locks furniture, `R` turns an item, and `T`, `Shift+T` and `U` tip it forward,
 sideways and upside down.
 

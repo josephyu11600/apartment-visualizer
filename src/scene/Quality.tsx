@@ -22,6 +22,9 @@ export function halton(n: number, base: number) {
   return value;
 }
 
+/** Pixels drawn along one side. Even, so that the half-size ambient occlusion lines up with the picture. */
+export const drawnSize = (full: number, scale: number) => (scale >= 1 ? full : Math.min(full, Math.max(2, Math.round((full * scale) / 2) * 2)));
+
 interface AmbientOcclusion { configuration: { accumulate: boolean }; lastProjectionMatrix: THREE.Matrix4 }
 
 export function Quality({ composer, refine, occlusion }: { composer: RefObject<Composer | null>; refine: RefinePass; occlusion: RefObject<AmbientOcclusion | null> }) {
@@ -29,7 +32,7 @@ export function Quality({ composer, refine, occlusion }: { composer: RefObject<C
   const gl = useThree((s) => s.gl);
   const state = useMemo(() => ({
     view: new THREE.Matrix4(), fov: 0, aspect: 0, exposure: 0, version: -1, dirty: true, still: 0,
-    average: 1 / 60, slow: 0, scale: Math.min(1, MOVING_DPR / gl.getPixelRatio()), applied: 1, size: new THREE.Vector2(), full: new THREE.Vector2(),
+    average: 1 / 60, slow: 0, scale: Math.min(1, MOVING_DPR / gl.getPixelRatio()), size: new THREE.Vector2(),
   }), [gl]);
   if (import.meta.env.DEV) Object.assign(window, { quality: { state, refine, composer, occlusion } });
   useEffect(() => useStore.subscribe(() => { state.dirty = true; }), [state]);
@@ -42,13 +45,14 @@ export function Quality({ composer, refine, occlusion }: { composer: RefObject<C
     // The library appends a plain copy to the screen, which would paint over the refined picture.
     for (const pass of c.passes.slice(c.passes.indexOf(refine) + 1)) pass.enabled = false;
     gl.getDrawingBufferSize(state.size);
-    if (state.applied === state.scale && state.full.equals(state.size)) return;
-    // The composer resets itself to full size whenever the canvas changes.
-    state.full.copy(state.size);
-    state.applied = state.scale;
-    const w = Math.max(1, Math.round(state.size.x * state.scale)), h = Math.max(1, Math.round(state.size.y * state.scale));
+    const w = drawnSize(state.size.x, state.scale), h = drawnSize(state.size.y, state.scale);
+    // Compared with the buffers themselves, because the composer resets them to full size whenever the canvas changes.
+    if (c.inputBuffer.width === w && c.inputBuffer.height === h) return;
     c.inputBuffer.setSize(w, h);
     c.outputBuffer.setSize(w, h);
+    // The composer hands its passes a separate copy of the depth. Left at another size, the ambient occlusion is worked out from
+    // a stretched copy of the scene, which draws broken dark lines across it.
+    (c as unknown as { depthRenderTarget: THREE.WebGLRenderTarget | null }).depthRenderTarget?.setSize(w, h);
     for (const pass of c.passes) pass.setSize(w, h);
   };
 
@@ -80,7 +84,7 @@ export function Quality({ composer, refine, occlusion }: { composer: RefObject<C
     }
     refine.adding = refine.count < REFINE_FRAMES;
     if (!refine.adding) return;
-    const n = ++refine.count, w = Math.round(state.size.x * state.applied), h = Math.round(state.size.y * state.applied);
+    const n = ++refine.count, w = drawnSize(state.size.x, state.scale), h = drawnSize(state.size.y, state.scale);
     refine.shift.set(halton(n, 2) - 0.5, halton(n, 3) - 0.5);
     // A view offset counts down the screen, texture rows count up.
     camera.setViewOffset(w, h, refine.shift.x, -refine.shift.y, w, h);
