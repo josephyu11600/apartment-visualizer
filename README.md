@@ -62,6 +62,7 @@ npm run dev      # http://localhost:5188
 | `npm test` | Runs the tests |
 | `npm run build` | Writes a static site to `dist/` that any static host can serve |
 | `npm run validate -- file.json` | Checks an apartment file, including its scale |
+| `npm run plan -- file.json plan.png` | Draws an apartment file as a labelled floor plan |
 
 Two apartments are included, under **Samples** in the top-left menu: a studio at 1900 Broadway in Oakland, and an invented
 one-bedroom. Your work is saved in the browser; use **Save project** to keep a copy as a file.
@@ -86,9 +87,9 @@ sideways and upside down.
 An apartment is a JSON file in metres: walls, doors, windows, rooms, finishes and built-in fixtures
 ([schema](docs/apartment.schema.json), [example](public/apartments/1900-broadway-studio.json)).
 
-You don't have to write it by hand. Open this folder in Claude Code, provide the floor plan, and ideally the listing and a walkthrough
-video, and ask it to create the apartment. It follows [these steps](.claude/skills/create-apartment/SKILL.md), which start by
-fixing the scale and checking it against every printed dimension.
+You don't have to write it by hand. Open this folder in Claude Code, attach a walkthrough video or photos and an image with real
+measurements (a floor plan, a sketch or a room scan), and ask it to create the apartment. It follows
+[these steps](.claude/skills/create-apartment/SKILL.md): it asks for anything missing, fixes the scale, and shows you a plan to confirm.
 
 ## IKEA and other shops
 

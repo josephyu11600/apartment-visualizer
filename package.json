@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "validate": "node scripts/validate-apartment.ts",
+    "plan": "node scripts/draw-plan.ts",
     "schema": "node scripts/emit-schema.ts",
     "check:load": "vite build && node scripts/load-check.mjs"
   },
