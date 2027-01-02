@@ -1,9 +1,54 @@
 # Apartment Visualizer
 
-Furnish a real apartment in 3D, at true scale, before you move in. Model it from a floor plan, drop in furniture at its real size,
-and see how it looks at noon, at sunset and with the lamps on. Everything runs in the browser.
+Furnish a real apartment in 3D, at true scale, before you move in. Model it from a video or a floor plan, turn IKEA links into furniture at its
+real size, and see how it looks at noon, at sunset and with the lamps on. Everything runs in the browser.
 
 ![A studio opened from above, with the furniture catalogue](docs/images/editor.jpg)
+
+## Make it yours
+
+Two skills for [Claude Code](https://claude.com/claude-code) do the modelling. Open this repository in a session, attach what you have and ask in
+your own words. Both ask you for anything that is missing.
+
+| | You give it | You get |
+|---|---|---|
+| **[create-apartment](.claude/skills/create-apartment/SKILL.md)** | a walkthrough video or photos, and an image with at least one real measurement | your apartment as a `.json` file |
+| **[create-furniture](.claude/skills/create-furniture/SKILL.md)** | an IKEA link, several, or the copied text of a cart; or photos and measurements of any other piece | each piece as a `.glb` model at its real size |
+
+### Add your own apartment
+
+> Create my apartment from this video and the floor plan I attached.
+
+It works out the scale from your measurements and shows you a plan to confirm before adding the details. Then open the file from the top-left menu with
+**Open apartment file…**, or drop it onto the window.
+
+| Confirm the plan | Open the file |
+|---|---|
+| ![A floor plan drawn from an apartment file, with every wall, door and measurement labelled](docs/images/plan-check.jpg) | ![The top-left menu, with Open apartment file and My layouts](docs/images/open-apartment.jpg) |
+
+An apartment file is plain JSON in metres: walls, doors, windows, rooms, finishes and built-in fixtures
+([schema](docs/apartment.schema.json), [example](public/apartments/1900-broadway-studio.json)), so it can be written or corrected by hand too.
+
+### Add your own furniture
+
+> Make these for my apartment: *IKEA links, or a cart pasted as text*
+
+Each piece is built from parts and checked against the product photos from the same camera position. Drop the `.glb` onto the window, or use
+**Import 3D model…** in the catalogue, and check the size. Any other `.glb` works the same way.
+
+![A sofa, an armchair and two tables made from product pages, placed in the studio](docs/images/own-furniture.jpg)
+
+<img src="docs/images/import-model.jpg" width="560" alt="The import dialog, showing the real size of a sofa before it is added">
+
+### Where your things are kept
+
+Nothing is uploaded: there is no server and no account. Apartments, layouts and imported models are stored **in your browser, on that device**.
+
+- **My layouts…** keeps several named arrangements. They and your imported models don't appear on your other devices.
+- Imported furniture belongs to the project that is open. Opening another project or sample swaps the imported pieces in the catalogue for its own.
+- **Save project file** writes everything to one file you can back up or open elsewhere, models included up to 50 MB in total.
+- Clearing the browser's data for this site deletes all of it, and Safari may do so by itself after a week without a visit. Save a project file of anything
+  you care about, and keep the `.glb` files.
 
 ## See it in any light
 
@@ -83,23 +128,6 @@ only one of these. Tap a piece to select it, then drag it to move it; drag its r
 
 `1` `2` `3` switch views, `F` frames, `Home` resets, `L` locks furniture, `R` turns an item, and `T`, `Shift+T` and `U` tip it forward,
 sideways and upside down.
-
-## Add your own apartment
-
-An apartment is a JSON file in metres: walls, doors, windows, rooms, finishes and built-in fixtures
-([schema](docs/apartment.schema.json), [example](public/apartments/1900-broadway-studio.json)).
-
-You don't have to write it by hand. Open this folder in Claude Code, attach a walkthrough video or photos and an image with real
-measurements (a floor plan, a sketch or a room scan), and ask it to create the apartment. It follows
-[these steps](.claude/skills/create-apartment/SKILL.md): it asks for anything missing, fixes the scale, and shows you a plan to confirm.
-
-## IKEA and other shops
-
-Open this folder in Claude Code and give it an IKEA link, several, or the copied text of a cart. It builds a 3D model of each piece at its
-real size, checks it against the product photos, and hands you `.glb` files to drop onto the app
-([steps](.claude/skills/create-furniture/SKILL.md)). Photos and measurements of any other piece work too.
-
-Any other `.glb` model can be imported the same way. Paste the product link when importing, and it is saved with the item.
 
 ## How it works
 

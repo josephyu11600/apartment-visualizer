@@ -73,9 +73,17 @@ pieces hang down from y = 0. Shop photos show a piece from the front, so +x is o
 | Bent wood, flat metal: cantilever and lounge chairs | `band([[z, y, cornerRadius], …], width, thickness, { x })` from its side view |
 | Rails and slats from side to side | `rail(length, height, thickness, bow)`, then rotate and move it |
 | Tubes, wire, handles, cables | `tube(points, radius)`, `taper(points, radii)` |
-| Sofa and chair cushions | `parts.soft(material, soft(w, h, d, radius, crown, piping), place)`, `pillow(w, h, d)` |
+| Seat and back cushions with a seam along their edges, of any outline | `cushion(outline([[x, y, radius], …]), thickness, { crown, rise, puff, piping, wrinkle })` |
+| Plain padded blocks, throw pillows | `soft(w, h, d, radius, crown, piping)` with `parts.soft`, `pillow(w, h, d)` |
+| Rolled arms, upholstered frames, skirts, shells: one outline leading to the next | `loft([section, section, …])`, every section with equally many points |
+| Loose cloth | `wrinkle(geometry, depth, scale, seed, where)` on top of any of these; `where` keeps the hem on the floor |
 | A cushion that follows a seat and back, quilted, sagging | `pad(sideView, width, thickness, { seams, sag, piping })`. Trace its underside from the top of the back to the front of the seat |
 | Anything else | `sheet(nu, nv, (i, j) => [x, y, z])`, or plain three.js through `kit.THREE` |
+
+**Sofas.** Work in this order: arms, body or skirt between them, back frame, seat cushions, back cushions. Trace the front of one arm (`axis: 'z'`) and
+make it with `loft`, then mirror it. Measure the seat's bottom edge, its seam, and the gaps between cushions along the front. Give every cushion its own
+`seed`, lean back cushions 15–20°, and turn neighbours a degree apart: identical cushions look like plastic. Foam seats take a `crown` of 3–6 cm, loose back
+cushions 5–8 cm. Seams and piping are what make it read as upholstery, so look for them in the close-ups. Keep wrinkles under 1 cm.
 
 Materials: `surface('paint' \| 'metal' \| 'glass' \| 'ceramic' \| 'marble' …, colour)`, `woodSolid('oak' \| 'walnut' \| 'white' \| 'black', colour)` ('white' has
 the faintest grain: good for birch and painted wood), `fabric(colour)`, `leather(colour)`, `rug(colour)`, `metalFinish('steel' \| 'chrome' \| 'brass' \| 'black')`.
@@ -128,7 +136,7 @@ a few seconds, so correct one kind of thing at a time, in this order:
 5. **Sides the photo doesn't show.** Look at the back, side and low views for parts that float, stick out or run through each other.
 
 Fix every `PROBLEM` line: wrong size, not standing on the floor, a part inside out, too heavy. The model is done when it passes all five, not when it
-is recognisable; expect four to eight rounds for a chair, two or three for a table or shelf.
+is recognisable; expect four to eight rounds for a chair or sofa, two or three for a table or shelf.
 
 ## 6. Hand over
 

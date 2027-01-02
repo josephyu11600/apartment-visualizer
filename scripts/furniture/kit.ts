@@ -195,6 +195,124 @@ export function pad(points: ProfilePoint[], width: Along, thickness: number, opt
   return out;
 }
 
+/** A closed outline with rounded corners, as evenly spaced points. Each corner is [x, y, radius]. */
+export function outline(corners: [number, number, number?][], step = 0.02): [number, number][] {
+  const last = corners.at(-1)!, first = corners[0]!, start: [number, number] = [(last[0] + first[0]) / 2, (last[1] + first[1]) / 2];
+  // Starts half way along a side, so that every corner is rounded.
+  return profile([start, ...corners, start] as ProfilePoint[], step).slice(0, -1).map((p) => [p.x, p.y]);
+}
+
+/** Volume enclosed by a surface; negative when it faces inwards. */
+function enclosed(g: THREE.BufferGeometry) {
+  const p = g.getAttribute('position'), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  let sum = 0;
+  for (let i = 0; i < p.count; i += 3) sum += a.fromBufferAttribute(p, i).dot(b.fromBufferAttribute(p, i + 1).cross(c.fromBufferAttribute(p, i + 2)));
+  return sum;
+}
+
+/**
+ * A solid skinned over a row of closed outlines with equally many points each: rolled arms, upholstered frames, skirts, shells.
+ * Edges steeper than `crease` degrees stay sharp. Flat ends are filled in.
+ */
+export function loft(sections: V3[][], { crease = 40, ends = true } = {}): THREE.BufferGeometry {
+  const position: number[] = [], n = sections[0]!.length;
+  for (let i = 0; i + 1 < sections.length; i++) for (let j = 0; j < n; j++) {
+    const a = sections[i]![j]!, b = sections[i]![(j + 1) % n]!, c = sections[i + 1]![j]!, d = sections[i + 1]![(j + 1) % n]!;
+    position.push(...a, ...b, ...c, ...b, ...d, ...c);
+  }
+  if (ends) for (const [section, flip] of [[sections[0]!, true], [sections.at(-1)!, false]] as const) {
+    // Flatten along whichever direction the end faces most.
+    const normal = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+    section.forEach((p, j) => normal.add(a.set(...p).cross(b.set(...section[(j + 1) % n]!))));
+    const [x, y, z] = normal.toArray().map(Math.abs) as V3;
+    const [u, v] = x >= y && x >= z ? [1, 2] : y >= z ? [2, 0] : [0, 1];
+    const ring = section.map((p) => new THREE.Vector2(p[u], p[v])), reversed = THREE.ShapeUtils.isClockWise(ring);
+    for (const t of THREE.ShapeUtils.triangulateShape(reversed ? ring.toReversed() : ring, [])) {
+      const face = t.map((k) => section[reversed ? n - 1 - k : k]!);
+      // Same way round as the outline itself, or the opposite at the first end.
+      if (reversed !== flip) face.reverse();
+      position.push(...face.flat());
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  if (enclosed(g) < 0) { const p = g.getAttribute('position').array; for (let i = 0; i < p.length; i += 9) for (let k = 0; k < 3; k++) [p[i + k], p[i + 3 + k]] = [p[i + 3 + k]!, p[i + k]!]; }
+  return creased(g, crease);
+}
+
+/** Lets a surface sag and crease like cloth: moved along its normals by up to `depth`, in folds about `scale` metres across. */
+export function wrinkle(g: THREE.BufferGeometry, depth: number, scale = 0.12, seed = 1, where: (p: V3) => number = () => 1): THREE.BufferGeometry {
+  const p = g.getAttribute('position'), key = (i: number) => `${Math.round(p.getX(i) * 1e4)},${Math.round(p.getY(i) * 1e4)},${Math.round(p.getZ(i) * 1e4)}`;
+  const normal = g.getAttribute('normal'), sums = new Map<string, THREE.Vector3>();
+  // One direction per place, so that seams between faces stay closed.
+  for (let i = 0; i < p.count; i++) { const k = key(i); if (!sums.has(k)) sums.set(k, new THREE.Vector3()); sums.get(k)!.add(new THREE.Vector3().fromBufferAttribute(normal, i)); }
+  const moved = Array.from({ length: p.count }, (_, i) => {
+    const at: V3 = [p.getX(i), p.getY(i), p.getZ(i)], [x, y, z] = at.map((v) => v / scale) as V3;
+    const fold = shapes.noise(x + seed * 7.1, y * 0.7, z + seed) * 0.65 + shapes.noise(x * 2.3, y * 1.6 + seed, z * 2.3) * 0.35;
+    return sums.get(key(i))!.clone().normalize().multiplyScalar(depth * where(at) * fold).add(new THREE.Vector3(...at));
+  });
+  moved.forEach((m, i) => p.setXYZ(i, m.x, m.y, m.z));
+  return creased(g, 50);
+}
+
+export interface CushionOptions {
+  /** How far each face swells in its middle. Foam 1–3 cm, loose filling 4–8 cm. */
+  crown?: number;
+  /** The same for the underside or back. */
+  under?: number;
+  /** How far in from the edge the face reaches its full height. */
+  rise?: number;
+  /** How far the sides bulge. */
+  puff?: number;
+  /** Radius of the cord along both edges; 0 for none. */
+  piping?: number;
+  wrinkle?: number;
+  seed?: number;
+}
+
+/**
+ * A boxed cushion of any outline: two swelling faces joined by a band, with piping along both edges. It lies flat with its
+ * middle at y = 0; the outline is seen from above with y towards the back. Turned by rotateX(Math.PI / 2) it stands up, facing the front.
+ * The outline must be visible from its centre: rectangles, rounds, T and L shapes with short arms.
+ */
+export function cushion(edge: [number, number][], thickness: number, options: CushionOptions = {}): THREE.BufferGeometry[] {
+  const { crown = 0.03, under = crown * 0.4, rise = 0.2, puff = 0.008, piping = 0.004, wrinkle: creases = 0.003, seed = 1 } = options;
+  const n = edge.length, RINGS = 14, half = thickness / 2;
+  const centre = edge.reduce((m, p) => [m[0]! + p[0] / n, m[1]! + p[1] / n], [0, 0]) as [number, number];
+  /** Distance in from the edge, blended over all sides: the nearest one alone would fold the top like an envelope. */
+  const away = (x: number, y: number) => {
+    let nearest = Infinity, pull = 0;
+    for (let j = 0; j < n; j++) {
+      const a = edge[j]!, b = edge[(j + 1) % n]!, dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
+      const t = THREE.MathUtils.clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (length * length || 1), 0, 1);
+      nearest = Math.min(nearest, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t));
+      pull += length / Math.max(1e-4, Math.hypot(x - a[0] - dx / 2, y - a[1] - dy / 2)) ** 3;
+    }
+    // Beside a single long edge this comes to the plain distance. Right at the edge, where its pieces show, that is used instead.
+    return THREE.MathUtils.lerp(nearest, Math.min(nearest, Math.sqrt(2 / pull)), THREE.MathUtils.smoothstep(nearest, 0.01, 0.06));
+  };
+  const reach = Math.min(rise, away(...centre));
+  const face = (side: 1 | -1): V3[][] => Array.from({ length: RINGS + 1 }, (_, i) => {
+    // Closer together near the edge, where the face turns.
+    const r = Math.sin((i / RINGS) * (Math.PI / 2));
+    return edge.map(([ex, ey]): V3 => {
+      const x = centre[0] + (ex - centre[0]) * r, y = centre[1] + (ey - centre[1]) * r, d = away(x, y);
+      const full = 1 - (1 - Math.min(1, d / reach)) ** 2.2, fold = Math.min(1, d / 0.03);
+      const lumps = shapes.noise(x * 5 + seed * 3.7, y * 5, seed + side) * 0.6 + shapes.noise(x * 15, y * 15 + seed, side * 3) * 0.4;
+      return [x, side * (half + (side > 0 ? crown : under) * full + creases * fold * lumps), -y];
+    });
+  });
+  const outward = edge.map((_, j) => { const a = edge[(j + n - 1) % n]!, b = edge[(j + 1) % n]!, v = new THREE.Vector2(b[1] - a[1], a[0] - b[0]).normalize(); return v.dot(new THREE.Vector2(edge[j]![0] - centre[0], edge[j]![1] - centre[1])) < 0 ? v.negate() : v; });
+  const band = Array.from({ length: 5 }, (_, i) => { const k = (i / 4) * 2 - 1, out = puff * (1 - k * k); return edge.map(([x, y], j): V3 => [x + outward[j]!.x * out, -k * half, -(y + outward[j]!.y * out)]); });
+  const all = [...face(1), ...band.slice(1, -1), ...face(-1).toReversed()];
+  const out = [loft(all, { crease: 38, ends: false })];
+  if (piping > 0) for (const side of [1, -1]) {
+    const loop = edge.map(([x, y], j): V3 => [x + outward[j]!.x * piping * 0.4, side * (half + piping * 0.3), -(y + outward[j]!.y * piping * 0.4)]);
+    out.push(shapes.tube(loop, piping, true, n * 2, 6));
+  }
+  return out;
+}
+
 /** A straight member with any outline, turned to run from one point to another; `to` is scaled by `taper`. Its outline's v axis faces `face`. */
 export function post(from: V3, to: V3, outline: [number, number][], { taper = 1, face = [0, 0, 1] as V3 } = {}): THREE.BufferGeometry {
   const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), axis = b.clone().sub(a).normalize();
@@ -239,7 +357,7 @@ export function creased(source: THREE.BufferGeometry, degrees = 35): THREE.Buffe
   return shapes.metreUVs(g);
 }
 
-export const kit = { THREE, ...shapes, profile, roundedRect, band, rail, pad, post, creased };
+export const kit = { THREE, ...shapes, profile, roundedRect, band, rail, pad, post, outline, loft, cushion, wrinkle, creased };
 export type Kit = typeof kit & { materials: FullMaterialLibrary; parts: shapes.Parts };
 
 export interface PhotoMatch {

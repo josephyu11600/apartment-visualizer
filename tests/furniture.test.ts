@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { solveCameras, trace, type Coordinate, type Mark } from '../scripts/furniture/camera';
-import { band, pad, post, profile, rail, roundedRect } from '../scripts/furniture/kit';
+import { band, cushion, loft, outline, pad, post, profile, rail, roundedRect } from '../scripts/furniture/kit';
 
 /** Volume enclosed by a surface; negative when it faces inwards. */
 function volume(g: THREE.BufferGeometry) {
@@ -60,6 +60,22 @@ describe('furniture shapes', () => {
     const leg = post([0.3, 0, 0.3], [0.2, 0.7, 0.2], roundedRect(0.04, 0.04, 0.005));
     expect(size(leg)[1]).toBeCloseTo(0.7);
     expect(volume(leg)).toBeGreaterThan(0);
+  });
+  it('skins a solid over outlines, facing out whichever way they run', () => {
+    const square = (z: number, k: number) => ([[0, 0], [k, 0], [k, k], [0, k]] as const).map(([x, y]): [number, number, number] => [x, y, z]);
+    for (const sections of [[square(0, 1), square(1, 1)], [square(1, 1), square(0, 1)], [square(0, 1).toReversed(), square(1, 1).toReversed()]])
+      expect(volume(loft(sections))).toBeCloseTo(1, 6);
+  });
+  it('swells a cushion smoothly, seams included, for an L shape as well', () => {
+    for (const corners of [[[0, 0, 0.04], [0.6, 0, 0.04], [0.6, 0.6, 0.04], [0, 0.6, 0.04]], [[0, 0, 0.04], [0.6, 0, 0.04], [0.6, 0.3, 0.03], [0.7, 0.3, 0.03], [0.7, 0.6, 0.04], [0, 0.6, 0.04]]] as [number, number, number][][]) {
+      const [body, ...piping] = cushion(outline(corners), 0.1, { crown: 0.05, under: 0, puff: 0, wrinkle: 0 });
+      const [width, height, depth] = size(body!);
+      expect(width).toBeCloseTo(Math.max(...corners.map((c) => c[0])), 2);
+      expect(depth).toBeCloseTo(0.6, 2);
+      expect(height).toBeCloseTo(0.15, 2);
+      expect(volume(body!)).toBeGreaterThan(0);
+      expect(piping).toHaveLength(2);
+    }
   });
   it('lays a cushion on the front of a back traced from the top down', () => {
     const [top, under] = pad([[0, 1], [0, 0]], 0.5, 0.05, { piping: 0 });
