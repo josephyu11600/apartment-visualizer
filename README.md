@@ -63,6 +63,8 @@ npm run dev      # http://localhost:5188
 | `npm run build` | Writes a static site to `dist/` that any static host can serve |
 | `npm run validate -- file.json` | Checks an apartment file, including its scale |
 | `npm run plan -- file.json plan.png` | Draws an apartment file as a labelled floor plan |
+| `npm run ikea -- folder link…` | Collects the measurements and photos of IKEA products |
+| `npm run model -- piece.ts folder` | Builds a furniture model into a `.glb`, with pictures to check it by |
 
 Two apartments are included, under **Samples** in the top-left menu: a studio at 1900 Broadway in Oakland, and an invented
 one-bedroom. Your work is saved in the browser; use **Save project** to keep a copy as a file.
@@ -93,8 +95,11 @@ measurements (a floor plan, a sketch or a room scan), and ask it to create the a
 
 ## IKEA and other shops
 
-There is no automatic import from IKEA yet. It has no public API for its catalogue or 3D models, and its terms restrict automated
-copying. For now, add a `.glb` file and paste the product link, which is saved with the item.
+Open this folder in Claude Code and give it an IKEA link, several, or the copied text of a cart. It builds a 3D model of each piece at its
+real size, checks it against the product photos, and hands you `.glb` files to drop onto the app
+([steps](.claude/skills/create-furniture/SKILL.md)). Photos and measurements of any other piece work too.
+
+Any other `.glb` model can be imported the same way. Paste the product link when importing, and it is saved with the item.
 
 ## How it works
 

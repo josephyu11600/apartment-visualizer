@@ -10,6 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "validate": "node scripts/validate-apartment.ts",
+    "ikea": "node scripts/furniture/ikea.mjs",
+    "photo-grid": "node scripts/furniture/grid.mjs",
+    "model": "node scripts/furniture/build.mjs",
     "plan": "node scripts/draw-plan.ts",
     "schema": "node scripts/emit-schema.ts",
     "check:load": "vite build && node scripts/load-check.mjs"
