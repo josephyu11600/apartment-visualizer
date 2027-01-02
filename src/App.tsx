@@ -3,6 +3,7 @@ import { MotionConfig, useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
 import Viewport from './scene/Viewport';
 import { useStore } from './store';
+import { ApartmentConfirm } from './ui/ApartmentConfirm';
 import { Catalogue } from './ui/Catalogue';
 import { DaylightBar } from './ui/DaylightBar';
 import { ErrorBoundary } from './ui/ErrorBoundary';
@@ -12,10 +13,9 @@ import { Inspector } from './ui/Inspector';
 import { Joystick } from './ui/Joystick';
 import { useUnlockOnPlace } from './ui/lock';
 import { COARSE, useMedia } from './ui/media';
-import { Layouts } from './ui/Layouts';
 import { Messages } from './ui/Messages';
+import { Plans } from './ui/Plans';
 import { ProjectMenu } from './ui/ProjectMenu';
-import { SampleConfirm } from './ui/SampleConfirm';
 import { useShortcuts } from './ui/shortcuts';
 import { startSession } from './ui/session';
 import { Toolbar } from './ui/Toolbar';
@@ -54,8 +54,8 @@ export default function App() {
           {!photo && !placing && touch && walking && !drawer && <Joystick />}
           <Messages />
           <ImportDialog />
-          <Layouts />
-          <SampleConfirm />
+          <Plans />
+          <ApartmentConfirm />
           <FileDrop />
         </div>
       </Tooltip.Provider>

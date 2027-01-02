@@ -136,7 +136,7 @@ actual floor plan was supplied and matches. Mistakes are cheap to fix now and ex
 
 1. `npm run validate` again. Fix every error, and fix or explain every warning.
 2. `npm run plan` again, and compare it with the floor plan or your notes.
-3. Run `npm run dev`, open the file with **Open apartment file…**, and take a screenshot at each viewpoint. Compare it with the matching
+3. Run `npm run dev`, open the file with **Add apartment file…**, and take a screenshot at each viewpoint. Compare it with the matching
    photo: number of windows, sill height, door side, order of things along each wall, finishes. Software rendering can take a minute or two to open.
 4. Put every estimate in `source.notes`, in plain words: "Bedroom depth estimated from floor planks, ±15 cm".
 
@@ -146,8 +146,9 @@ actual floor plan was supplied and matches. Mistakes are cheap to fix now and ex
 - **Never commit the user's photos, videos or plans**, and keep names, unit numbers and street addresses out of the file unless the
   user asks for them. Round `latitude` and `longitude` to two decimals.
 - Files in `public/apartments/` are published with the site, where anyone can open them. Ask before committing. If the user wants it
-  kept private, don't commit; give them the JSON to open with **Open apartment file…**.
-- To list it under **Samples** on every device, add it to `SAMPLES` in `src/ui/session.ts`, then run `npm test` and `npm run build`.
+  kept private, don't commit; give them the JSON to open with **Add apartment file…**.
+- Added this way it stays in the user's own list of apartments, in that browser. To offer it to everyone on every device, add it to `SAMPLES` in
+  `src/ui/library.ts` (as a project file with an example plan: furnish it in the app, then **Save project file**), and run `npm test` and `npm run build`.
 
 ## Correcting an existing file
 

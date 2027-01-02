@@ -1,30 +1,9 @@
 /** Loading, saving and restoring: everything that moves whole documents in or out. */
 import { parseApartment } from '../apartment/validate';
-import { AUTOSAVE_KEY, BACKUP_KEY, exportProject, parseProject, serialiseProject, type ProjectData } from '../lib/persist';
+import { AUTOSAVE_KEY, BACKUP_KEY, exportProject, parseProject, serialiseProject } from '../lib/persist';
 import { useStore } from '../store';
+import { addApartment, loadLibrary, openApartment, openSample, projectData, resume, SAMPLES, savePlan, useLibrary } from './library';
 import { useUi } from './uiStore';
-
-export const projectData = (): ProjectData | null => {
-  const { apartment, items, imported, env } = useStore.getState();
-  return apartment ? { apartment, items, imported, env } : null;
-};
-
-/** The current layout as it would be saved. */
-export const currentText = () => { const data = projectData(); return data && serialiseProject(data); };
-
-/** Opens a layout saved in this browser. False if it can't be read; nothing changes then. */
-export async function openSaved(text: string, name: string) {
-  const { project, errors, warnings } = await parseProject(text);
-  if (!project) { useUi.getState().set({ report: { title: `Couldn't open ${name}`, intro: 'Nothing was changed.', errors, warnings: [] } }); return false; }
-  const hints = new Set(parseApartment(project.apartment).warnings.map(String));
-  const lost = warnings.filter((w) => !hints.has(w));
-  const store = useStore.getState();
-  store.set({ imported: project.imported, draggingAssetId: null });
-  store.setEnv(project.env);
-  store.loadApartment(project.apartment, project.items);
-  useUi.getState().set(lost.length ? { report: { title: `Opened ${name}`, intro: 'You may want to check these.', errors: [], warnings: lost } } : { notice: `Opened "${name}".` });
-  return true;
-}
 
 const fileName = (name: string) => name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'apartment';
 
@@ -78,23 +57,20 @@ export async function openText(text: string, name: string) {
     return;
   }
 
+  // The apartment joins the list in the menu. If one of the same name is there, the user decides first (see ApartmentConfirm.tsx).
   if ((json as { format?: unknown } | null)?.format === 'apartment-visualizer-project') {
     const { project, errors, warnings } = await parseProject(text);
     if (!project) return fail(errors, warnings);
-    const store = useStore.getState();
-    store.set({ imported: project.imported, draggingAssetId: null });
-    store.setEnv(project.env);
-    store.loadApartment(project.apartment, project.items);
-    ui.set({ layoutId: null });
-    warn(warnings);
+    if (await addApartment({ apartment: project.apartment, plan: { name: planName(name), project } })) warn(warnings);
   } else {
     const { apartment, errors, warnings } = parseApartment(json);
     if (!apartment || errors.length) return fail(errors.map(String), warnings.map(String));
-    useStore.getState().loadApartment(apartment);
-    ui.set({ layoutId: null });
-    warn(warnings.map(String));
+    if (await addApartment({ apartment })) warn(warnings.map(String));
   }
 }
+
+/** "My flat.project.json" → "My flat" */
+const planName = (file: string) => file.replace(/(\.project)?\.json$/i, '').slice(0, 60) || 'Plan 1';
 
 export async function openFile(file: File) {
   try {
@@ -104,72 +80,40 @@ export async function openFile(file: File) {
   }
 }
 
-export const SAMPLES = [
-  { name: '1900 Broadway studio', file: 'apartments/1900-broadway-studio-furnished.json' },
-  { name: '1900 Broadway studio, empty', file: 'apartments/1900-broadway-studio.json' },
-  { name: 'Demo one-bedroom', file: 'apartments/demo-furnished.json' },
-] as const;
-
-/** Opens a bundled file, either a project or a bare apartment. */
-export async function loadSample(file: string) {
-  useUi.getState().set({ layoutId: null });
-  try {
-    // BASE_URL keeps this working when the app is deployed under a sub-path.
-    const response = await fetch(`${import.meta.env.BASE_URL}${file}`);
-    if (!response.ok) throw new Error(String(response.status));
-    const text = await response.text();
-    const json = JSON.parse(text) as { format?: unknown } | null;
-    const store = useStore.getState();
-    store.set({ draggingAssetId: null });
-    if (json?.format === 'apartment-visualizer-project') {
-      const { project, errors } = await parseProject(text);
-      if (!project) throw new Error(errors.join(' '));
-      store.set({ imported: project.imported });
-      store.setEnv(project.env);
-      store.loadApartment(project.apartment, project.items);
-    } else {
-      const { apartment, errors } = parseApartment(json);
-      if (!apartment || errors.length) throw new Error(errors.join(' '));
-      store.loadApartment(apartment);
-    }
-  } catch {
-    useUi.getState().set({ alert: "That sample couldn't be loaded. Check your connection, or open an apartment file from the menu." });
-  }
-}
-
-/** From the menu: asks first if there are edits to lose. */
-export function requestSample(sample: (typeof SAMPLES)[number]) {
-  if (useStore.getState().past.length > 0) useUi.getState().set({ pendingSample: sample });
-  else void loadSample(sample.file);
-}
-
 function autosave() {
   const data = projectData();
   if (!data) return;
   try {
-    localStorage.setItem(AUTOSAVE_KEY, serialiseProject(data));
+    // Kept twice: here at once, even while the page closes, and in its plan. The ids travel along, so the two can't be mixed up.
+    const { apartmentId, planId } = useLibrary.getState();
+    localStorage.setItem(AUTOSAVE_KEY, serialiseProject(data, { library: { apartmentId, planId } }));
     if (useUi.getState().alert === STORAGE_FULL) useUi.getState().set({ alert: null });
   } catch {
     useUi.getState().set({ alert: STORAGE_FULL });
   }
+  void savePlan();
 }
 
 const STORAGE_FULL = 'Your latest changes are not being saved: this browser\'s storage is full or blocked. Use "Save project" to keep them.';
 
+/** The saved layout last worked on, in versions before plans. */
+const LEGACY_KEY = 'apartment-visualizer:layout';
+
 async function restore() {
+  await loadLibrary();
+  let legacy: string | null = null;
   let saved: string | null = null;
   try {
     saved = localStorage.getItem(AUTOSAVE_KEY);
+    legacy = localStorage.getItem(LEGACY_KEY);
   } catch {
     useUi.getState().set({ alert: STORAGE_FULL });
   }
   if (saved) {
     const { project, errors, warnings } = await parseProject(saved);
     if (project) {
-      const store = useStore.getState();
-      store.set({ imported: project.imported });
-      store.setEnv(project.env);
-      store.loadApartment(project.apartment, project.items);
+      await resume(project, (JSON.parse(saved) as { library?: { apartmentId?: string; planId?: string } }).library, legacy);
+      try { localStorage.removeItem(LEGACY_KEY); } catch { /* It is only read once more. */ }
       // Modelling hints were shown when the apartment was opened; only repeat what was lost since.
       const hints = new Set(parseApartment(project.apartment).warnings.map(String));
       const lost = warnings.filter((w) => !hints.has(w));
@@ -187,7 +131,9 @@ async function restore() {
       report: { title: "Your last session couldn't be restored", intro: 'The sample studio is shown instead. A copy of the old session is kept in this browser.', errors, warnings },
     });
   }
-  await loadSample(SAMPLES[0].file);
+  const { apartments } = useLibrary.getState();
+  if (!saved && apartments[0]) await openApartment(apartments[0].id);
+  else await openSample(SAMPLES[0]);
 }
 
 let restoring: Promise<void> | null = null;

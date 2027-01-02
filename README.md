@@ -20,11 +20,11 @@ your own words. Both ask you for anything that is missing.
 > Create my apartment from this video and the floor plan I attached.
 
 It works out the scale from your measurements and shows you a plan to confirm before adding the details. Then open the file from the top-left menu with
-**Open apartment file…**, or drop it onto the window.
+**Add apartment file…**, or drop it onto the window. It joins your list of apartments.
 
-| Confirm the plan | Open the file |
+| Confirm the floor plan | Find it in the menu |
 |---|---|
-| ![A floor plan drawn from an apartment file, with every wall, door and measurement labelled](docs/images/plan-check.jpg) | ![The top-left menu, with Open apartment file and My layouts](docs/images/open-apartment.jpg) |
+| ![A floor plan drawn from an apartment file, with every wall, door and measurement labelled](docs/images/plan-check.jpg) | ![The top-left menu, listing the plans for this apartment and all apartments](docs/images/open-apartment.jpg) |
 
 An apartment file is plain JSON in metres: walls, doors, windows, rooms, finishes and built-in fixtures
 ([schema](docs/apartment.schema.json), [example](public/apartments/1900-broadway-studio.json)), so it can be written or corrected by hand too.
@@ -40,13 +40,20 @@ Each piece is built from parts and checked against the product photos from the s
 
 <img src="docs/images/import-model.jpg" width="560" alt="The import dialog, showing the real size of a sofa before it is added">
 
+### Compare plans
+
+Each apartment holds as many plans as you like: different ways to furnish the same rooms. The button at the top left shows which apartment and plan you
+are on, and its menu switches between them. **New plan…** copies the one on screen or starts empty. Every plan saves by itself as you work.
+
+<img src="docs/images/plans.jpg" width="420" alt="Three plans for one studio, with buttons to copy the open plan or start an empty one">
+
 ### Where your things are kept
 
-Nothing is uploaded: there is no server and no account. Apartments, layouts and imported models are stored **in your browser, on that device**.
+Nothing is uploaded: there is no server and no account. Apartments, plans and imported models are stored **in your browser, on that device**, and don't
+appear on your other devices.
 
-- **My layouts…** keeps several named arrangements. They and your imported models don't appear on your other devices.
-- Imported furniture belongs to the project that is open. Opening another project or sample swaps the imported pieces in the catalogue for its own.
-- **Save project file** writes everything to one file you can back up or open elsewhere, models included up to 50 MB in total.
+- Imported furniture stays in the catalogue for all your plans and apartments.
+- **Save project file** writes the plan on screen to one file you can back up or open elsewhere, models included up to 50 MB in total.
 - Clearing the browser's data for this site deletes all of it, and Safari may do so by itself after a week without a visit. Save a project file of anything
   you care about, and keep the `.glb` files.
 
@@ -111,8 +118,8 @@ npm run dev      # http://localhost:5188
 | `npm run ikea -- folder link…` | Collects the measurements and photos of IKEA products |
 | `npm run model -- piece.ts folder` | Builds a furniture model into a `.glb`, with pictures to check it by |
 
-Two apartments are included, under **Samples** in the top-left menu: a studio at 1900 Broadway in Oakland, and an invented
-one-bedroom. Your work is saved in the browser; use **Save project** to keep a copy as a file.
+Two apartments are included in the top-left menu: a studio at 1900 Broadway in Oakland, and an invented
+one-bedroom. Your work is saved in the browser; use **Save project file** to keep a copy as a file.
 
 ## Controls
 
