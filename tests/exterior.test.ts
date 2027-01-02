@@ -30,15 +30,20 @@ describe('surroundings', () => {
   });
 
   it('never enters the apartment and stays inside the far plane', () => {
+    // The worst point of all, then one check: a check per point takes seconds.
+    let farthest = 0, highest = -Infinity;
     for (const g of all) {
       const p = g.getAttribute('position');
       for (let i = 0; i < p.count; i++) {
         const r = Math.hypot(p.getX(i) - site.cx, p.getZ(i) - site.cz);
-        expect(r).toBeLessThan(1700);
-        // Only the ground far below may pass under the flat.
-        if (r < CLEARANCE - 15) expect(p.getY(i)).toBeLessThan(-site.floorElevation + 15);
+        // Math.max passes NaN on, so a broken point still fails.
+        farthest = Math.max(farthest, r);
+        if (r < CLEARANCE - 15) highest = Math.max(highest, p.getY(i));
       }
     }
+    expect(farthest).toBeLessThan(1700);
+    // Only the ground far below may pass under the flat.
+    expect(highest).toBeLessThan(-site.floorElevation + 15);
   });
 
   it('winds triangles to agree with their normals', () => {
